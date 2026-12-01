@@ -29,7 +29,7 @@ cp -r skills/ /path/to/your-project/
 
 ## Skill 清单
 
-### Engineering（37 skills）
+### Engineering（40 skills）
 
 #### 核心流程
 
@@ -124,7 +124,7 @@ paused
 ```
 DiJiang/
 ├── skills/
-│   ├── engineering/       # 37 skills
+│   ├── engineering/       # 40 skills
 │   │   ├── dj-grill/SKILL.md
 │   │   ├── dj-implement/SKILL.md
 │   │   ├── dj-tdd/SKILL.md
@@ -134,7 +134,7 @@ DiJiang/
 │   │   ├── dijiang-start/SKILL.md
 │   │   ├── dijiang-continue/SKILL.md
 │   │   └── dijiang-finish-work/SKILL.md
-│   └── productivity/      # 3 skills
+│   └── productivity/      # 4 skills
 │       └── dj-write/SKILL.md
 ├── docs/
 │   ├── adr/               # 架构决策记录

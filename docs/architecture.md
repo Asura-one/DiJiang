@@ -18,7 +18,7 @@ DiJiang 是一个**纯 skill 架构**的工程工作流框架：没有编译、�
 
 ```
 skills/
-├── engineering/    # 38 个工程 skill（代码工作相关）
+├── engineering/    # 40 个工程 skill（代码工作相关）
 │   ├── dj-ask/SKILL.md            # 全局 flow 路由图 + 单请求路由
 │   ├── dj-implement/SKILL.md      # 功能实现
 │   ├── dj-tdd/SKILL.md            # 测试驱动开发
@@ -26,7 +26,7 @@ skills/
 │   ├── dj-fullstack-testing/SKILL.md  # 全量回归引擎
 │   ├── dj-check/SKILL.md          # 交付质量门禁
 │   ├── dj-hunt/SKILL.md           # Bug 排查
-│   └── ...（共 38 个）
+│   └── ...（共 40 个）
 └── productivity/   # 4 个 skill：通用工作流工具（文字润色等）
 ```
 
@@ -81,8 +81,8 @@ skills/
 ```
 DiJiang/
 ├── skills/
-│   ├── engineering/       # 41 个 skill
-│   └── productivity/      # 5 个 skill
+│   ├── engineering/       # 40 个 skill
+│   └── productivity/      # 4 个 skill
 ├── docs/
 │   ├── adr/               # 架构决策记录（001-006）
 │   ├── references/        # 跨技能参考文档

@@ -13,7 +13,7 @@
 
 ## 2. Bucket 分类
 
-**决策**：技能库分为两个 bucket——engineering（41 个 skill）与 productivity（5 个 skill）。
+**决策**：技能库分为两个 bucket——engineering（40 个 skill）与 productivity（4 个 skill）。
 
 **理由**：代码工作流与通用工作流分离，让各场景的加载清单更聚焦，避免无关 skill 稀释上下文。
 
