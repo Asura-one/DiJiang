@@ -73,6 +73,6 @@ typecheck → RED → GREEN → 相关 → 全量，有新失败修好再交接�
 4. 完成后过 dj-check 门禁（不改就交 → 测试不过）
 5. 只做任务范围内的事（顺手改无关 → reviewer 看不懂）
 6. 验证没跑不写"通过"——`not run` + 原因
-7. 连续编辑同一文件每条前重新 read；报 modified since last read → Python 补丁脚本（`references/edit-conflicts.md`）；文件被截断先 `git checkout --` 恢复
+7. 连续编辑前重读；edit 冲突按 `references/edit-conflicts.md` 用补丁脚本；文件疑似截断时先核查 status、diff 和备份，确认安全后再恢复基线，勿覆盖未提交改动
 8. worktree 缺运行依赖 → 依赖借用主工作区（见 git-workflow.md）
 9. 非琐碎任务实现前先过 `meta.grilling` 门禁——缺证据不实现，回 dj-grill

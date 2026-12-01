@@ -42,31 +42,16 @@ developer = "<从 git config user.name 推断>"
 
 ### 2b. 旧版迁移
 
-如果 `.dijiang/` 已存在且包含旧版子目录（agents/、references/、scripts/、workflow-templates/、benchmarks/、channels/、prd/、.runtime/、workspace/、queue.toml、.template-hashes.json 等），执行迁移：
+若 `.dijiang/` 含旧版内容，先盘点保留项、目标路径、备份和清理清单并向用户展示；确认后备份到新路径，失败则停止。
 
-1. **保留** `tasks/`、`memory/`、`spec/`、`config.toml`、`active_task.txt`（如果存在）
-2. **移除** 旧版子目录：`agents/`、`references/`、`scripts/`、`workflow-templates/`、`benchmarks/`、`channels/`、`prd/`、`.runtime/`、`workspace/`、`queue.toml`、`.template-hashes.json`、`workflow.md`、`glossary.md`
-3. **迁移 task.json 格式**：将每个 `tasks/*/task.json` 的 24 字段 Trellis 格式转换为简化格式：
+1. 按 `CONTEXT.md` schema 迁移 task 到原位置。标准字段按语义映射，保留 5 态 `status` 和现有 `meta`；其余顶层字段并入 `meta.legacy_fields`，同键冲突且值不同时停止。状态或 JSON 无法解释时停止，不降级。先临时写入并验证，再原子替换。
+2. glossary 仅追加目标缺少的原文；ADR 仅移至不存在的目标。目标相同则核对后跳过，不同则停止且不覆盖。记录已完成项，支持中断后核对续跑。
+3. 对照备份核验 task 数量、ID、状态、meta、legacy_fields 及其他迁移内容，并运行结构检查；任一差异都保留源数据并停止。
+4. 全部验证通过后，才清理清单中已确认且已迁移的源文件；其他内容保留。
 
-```json
-{
-  "id": "<原 id>",
-  "title": "<原 title>",
-  "status": "<原 status，保持 5 态>",
-  "createdAt": "<原 createdAt>",
-  "completedAt": "<原 completedAt 或 null>",
-  "branch": "<原 branch>",
-  "notes": "<原 notes>",
-  "meta": "<原 meta>"
-}
-```
+### 3. 新项目验证
 
-4. **迁移 glossary**：如果存在 `.dijiang/glossary.md`，将其内容合并到 `CONTEXT.md`
-5. **迁移 ADR**：如果存在 `.dijiang/decisions/`，将 ADR 文件移到 `docs/adr/`
-
-### 3. 验证
-
-确认以下结构完整：
+仅新项目初始化后运行：
 
 ```bash
 test -d .dijiang/tasks && echo "tasks: ok"
@@ -75,6 +60,7 @@ test -d .dijiang/spec && echo "spec: ok"
 test -f .dijiang/config.toml && echo "config: ok"
 test -f CONTEXT.md && echo "context: ok"
 ```
+
 
 ## 配置项
 
@@ -108,3 +94,4 @@ type = "local"  # local | github | linear
 | 不要删除已有记忆数据 | 保留 memory/ 中的 JSONL 文件 |
 | 不要覆盖已存在的 config.toml | 读取后合并新字段 |
 | 不要在迁移中丢失 spec 内容 | 保留 spec/ 目录原位 |
+| 未迁移校验和用户确认前删除旧版文件 | 展示清单并等待确认；迁移验证通过后再清理 |

@@ -15,7 +15,7 @@ read 后立即 edit/multiedit 仍报 `file has been modified since it was last r
 
 ## 补丁报 OLD NOT FOUND 时
 
-先怀疑文件已被之前的失败 multiedit 截断/损坏（grep 关键锚点无匹配、行数骤减——实测 ssh.go 被截成 43 行残片），而不是怀疑补丁脚本写错——用 `git checkout -- <file>` 恢复后重跑补丁即可。
+先检查状态、diff 和可用备份；仅当确认文件改动可丢弃且干净基线明确时，才从该基线恢复，禁止盲目 `git checkout --` 覆盖未提交内容。
 
 ## 为什么每条 edit 前要重新 read
 
