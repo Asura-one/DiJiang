@@ -52,6 +52,18 @@ echo "测试目录：$(pwd)"
 
 若 `worktree add -b` 因分支已存在（指向旧 HEAD）失败：先 `git worktree remove` 掉误建 worktree，再 `git branch -f <branch> <新基线>` 移动指针，最后不带 `-b` 重新挂载。
 
+## 混合脏工作区：hunk 级前置批次切 worktree 基底
+
+主工作区同时有两条任务的未提交改动（如 A 任务 150+ 文件在途、B 任务只散落几个文件）时，worktree 从 HEAD 切会丢 B 的前置改动，从工作区拷文件又会与 A 产生合并冲突。做法：把 B 的 hunk 先提交成「前置批次」，再从新 HEAD 切 worktree。
+
+1. **归属判定**：逐文件 `git diff -- <path>`，按 hunk 语义分类（本任务 / 其他任务 / 顺手 lint）。新符号用 `git show HEAD:<path> | grep <symbol>` 确认是否已在 HEAD——决定 hunk 间依赖（如新参数定义在另一文件，必须同批提交，否则 HEAD 不可运行）。
+2. **hunk 筛选**：脚本按 `@@` 头切分 `git diff` 输出，只保留目标 hunk 拼回 patch → `git apply --cached --check` → `git apply --cached`；整文件都属于本任务时直接 `git add <file>`。
+3. **校验暂存版本**（不是工作区版本）：`git show :<path> | python3 -c 'import ast,sys; ast.parse(sys.stdin.read())'`。
+4. **提交前置批次**（展示 diff 供审核）：`git commit` 只提交 index，不要 `git commit -a`；剩余 hunk 留在主工作区归另一任务，不碰。
+5. 从新 HEAD 切 worktree，跑基线。
+
+**worktree 测试环境**：只补 gitignored 的基础配置（如 `config/config.yaml`）；实例业务配置（如 `config/dispatch.yaml`）不要拷——读实例配置的测试会因 worker 名/环境不同变红。测试运行生成的 `datas/*.db` 会被 DB 覆盖逻辑读到，跑基线前移走。
+
 ## 配置值改动：gitignore 分层模式
 
 改配置值（调参/开关）前先 `git check-ignore <runtime配置路径>` 确认其 git 状态。采用 example 模板约定的项目（`.gitignore` 含 `config/*.yaml` + `!config/*.example.yaml`），worktree 里**不存在** runtime 配置——改动必须分两层落地：

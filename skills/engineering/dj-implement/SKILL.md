@@ -5,7 +5,7 @@ description_cn: "按计划实现特性代码，遵守 git 安全工作流。用�
 description: "按计划实现特性代码，遵守 git 安全工作流。 触发词：实现、写代码、implement、开始做、按计划做、开发。"
 ---
 
-深度细节：edit 冲突与 Python 补丁 → `references/edit-conflicts.md`；工具链陷阱（multiedit 部分落盘/CRLF 假 diff/uv 测试/stash 归因/go:embed/端口影子/PowerShell 判定）→ `references/tooling-pitfalls.md`；spec 拆分 → `references/ticket-decomposition.md`；Windows 主机 + WSL 混合工具链 → `references/windows-wsl-toolchain.md`；OpenAPI 契约先行与代码生成 → `references/openapi-codegen.md`。
+深度细节：edit 冲突与 Python 补丁 → `references/edit-conflicts.md`；工具链陷阱（multiedit 部分落盘/CRLF 假 diff/uv 测试/stash 归因/go:embed/端口影子/PowerShell 判定/容器镜像构建）→ `references/tooling-pitfalls.md`；spec 拆分 → `references/ticket-decomposition.md`；Windows 主机 + WSL 混合工具链 → `references/windows-wsl-toolchain.md`；OpenAPI 契约先行与代码生成 → `references/openapi-codegen.md`。
 
 ## Outcome Contract
 
@@ -31,7 +31,7 @@ description: "按计划实现特性代码，遵守 git 安全工作流。 触发
 - 读取 PRD / 设计文档 / issue；核心行为不明确 → 停止报告需要需求对齐。
 - **新功能先搜全项目现有管理面**（API 路由/前端页面/CLI 子命令）与参考项目同类实现，优先扩展现有流程不新建平行入口；做完再向用户提功能形态问题。
 - 查历史教训（dj-memory recall，看相关 findings/learnings/patterns）。
-- 确认在专用 worktree 并通知路径；**链式工单**（B 基于 A 分支）建法与基线陷阱 → `references/git-workflow.md`。
+- 确认在专用 worktree 并通知路径；**链式工单**（B 基于 A 分支）与**混合脏工作区**（hunk 级前置批次）的 worktree 基线 → `references/git-workflow.md`。
 - 遵守 **Code Task TDD Contract**（`references/code-task-contract.md`）：非平凡改动先声明 scope；确认测试环境可用或记录原因。
 - **上下文护栏**：任务产物设字节预算（单文件 32KB / 总 128KB）；超预算先读索引段，超限降级为索引行并说明，不硬截断。
 - 任务仍 `planning` 时用原始请求重新走 dj-ask，不绕过 worktree check（见 dj-git-guardrails）。

@@ -95,3 +95,9 @@ git log --merges --ancestry-path "$b..main" --format='%h %s' | Select-Object -La
 ```
 
 已完全并入的分支只是遗留引用：`git branch -d`（安全删除，仅对已合并分支生效）清理即可，main 内容零变化。
+
+## 容器镜像构建：Python 标准库与 unix socket 验证
+
+- **Debian `python3-minimal` 不含完整标准库**：`hmac`/`http.server` 等模块缺失，镜像内跑 Python 服务直接 `ModuleNotFoundError`。服务镜像装完整 `python3` 包（`python3-minimal` 只适合极简脚本）。
+- **macOS 容器（kiri）bind mount 不支持 AF_UNIX socket bind**：挂宿主目录后 `sock.bind()` 报 `OSError: [Errno 95] Operation not supported`。验证 unix socket 服务用容器内路径（overlayfs 支持），宿主挂载验证归 Linux 真机。
+- **镜像源缺 tag**：用 `--build-arg BASE=<备用源>/library/<image>:<tag>` 覆盖，不改 Dockerfile 默认（默认源与仓库其他镜像保持一致）。
