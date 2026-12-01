@@ -1,6 +1,6 @@
 ---
 name: dj-tdd
-description: "测试驱动开发：红绿重构循环，一次一个垂直切片。 触发词：TDD、测试驱动、红绿重构、先写测试。"
+description: "测试驱动开发：红绿重构循环，一次一个垂直切片。 触发词：TDD、测试驱动、红绿重构、先写测试。 Not for：只是重命名或改配置、没有行为增量 → dj-implement；有明确失败现象、要先定位根因 → dj-hunt。"
 ---
 
 参考规范：`skills/engineering/dj-ponytail/references/decision-ladder.md`（编码前的决策阶梯）、`skills/engineering/dj-implement/references/code-task-contract.md`（代码任务合约）。

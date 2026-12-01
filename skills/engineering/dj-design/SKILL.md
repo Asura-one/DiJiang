@@ -1,7 +1,7 @@
 ---
 name: dj-design
 name_cn: 前端视觉设计
-description: "前端 UI 设计：产出有观点的界面，不是千篇一律的默认样式。 触发词：设计、做页面、做组件、不好看、很丑、前端、UI、design、page、component、排版、截图改样式。"
+description: "前端 UI 设计：产出有观点的界面，不是千篇一律的默认样式。 触发词：设计、做页面、做组件、不好看、很丑、前端、UI、design、page、component、排版、截图改样式。 Not for：代码模块与接口的划分 → dj-codebase-design；照着别的产品整站复刻 → dj-remix。"
 description_cn: 产出有观点的界面设计：方向锁定、design token、明暗双主题、程序化验证（溢出/对比度/canvas 响应式），拒绝千篇一律的默认样式与 AI 模板味。
 disable-model-invocation: true
 ---

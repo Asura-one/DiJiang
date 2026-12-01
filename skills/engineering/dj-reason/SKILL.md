@@ -1,6 +1,6 @@
 ---
 name: dj-reason
-description: "推理增强：用认知矩阵和系统透镜分析复杂判断、架构取舍、反复问题、流程副作用和长期影响。 触发词：分析、推理、取舍、权衡、架构决策、复杂判断、reason、tradeoff。"
+description: "推理增强：用认知矩阵和系统透镜分析复杂判断、架构取舍、反复问题、流程副作用和长期影响。 触发词：分析、推理、取舍、权衡、架构决策、复杂判断、reason、tradeoff。 Not for：靠逐轮追问把需求问清 → dj-grill；缺的是外部事实、要先查证 → dj-research。"
 ---
 
 ## Outcome Contract

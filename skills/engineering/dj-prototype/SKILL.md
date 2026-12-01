@@ -1,6 +1,6 @@
 ---
 name: dj-prototype
-description: "造废品验证设计：用可运行的代码回答\"这个方案行不行\"的问题。 触发词：prototype、原型、验证方案、探一下、spike、试一下、造废品、mvp。"
+description: "造废品验证设计：用可运行的代码回答\"这个方案行不行\"的问题。 触发词：prototype、原型、验证方案、探一下、spike、试一下、造废品、mvp。 Not for：只比较方案优劣、不写代码 → dj-reason；只查证外部技术可行性 → dj-research。"
 disable-model-invocation: true
 ---
 

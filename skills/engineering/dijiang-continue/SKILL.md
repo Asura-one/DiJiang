@@ -1,6 +1,6 @@
 ---
 name: dijiang-continue
-description: "恢复当前任务：找到活跃任务和阶段，加载产物，然后报告合适的 dj-* 路线。 触发词：继续、恢复任务、接着做、上次的任务、resume、continue。"
+description: "恢复当前任务：找到活跃任务和阶段，加载产物，然后报告合适的 dj-* 路线。 触发词：继续、恢复任务、接着做、上次的任务、resume、continue。 Not for：项目从未启动过、要先初始化 → dj-setup；只是开工上手、没有上次的任务 → dijiang-start。"
 disable-model-invocation: true
 ---
 

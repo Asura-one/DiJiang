@@ -1,6 +1,6 @@
 ---
 name: dj-decision
-description: "为无人值守/长期/多阶段任务保留可审计的决策轨迹：追加式 TSV 决策日志，结尾对 transcript 对账诚实性并跨模型扫风险。任务够大才提交，默认本地。 触发词：我信得过你、无人值守、回头检查、你看着办、loop、长期、决策轨迹、可审计、show your work。"
+description: "为无人值守/长期/多阶段任务保留可审计的决策轨迹：追加式 TSV 决策日志，结尾对 transcript 对账诚实性并跨模型扫风险。任务够大才提交，默认本地。 触发词：我信得过你、无人值守、回头检查、你看着办、loop、长期、决策轨迹、可审计、show your work。 Not for：画出大块工作的决策票据地图 → dj-wayfinder；设计或评审无人值守 loop → dj-loop。"
 disable-model-invocation: true
 ---
 

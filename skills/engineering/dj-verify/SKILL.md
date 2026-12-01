@@ -1,6 +1,6 @@
 ---
 name: dj-verify
-description: "为项目生成可复用的本地验证技能 verify-<app>：interview repo → 生成五段技能（Launch/Doctor/Drive/Evidence/Cleanup）+ 用户视角 feature map → 端到端跑通后才交付。 触发词：做个验证技能、验证资产、功能地图、feature map、验证可复用、verify skill。"
+description: "为项目生成可复用的本地验证技能 verify-<app>：interview repo → 生成五段技能（Launch/Doctor/Drive/Evidence/Cleanup）+ 用户视角 feature map → 端到端跑通后才交付。 触发词：做个验证技能、验证资产、功能地图、feature map、验证可复用、verify skill。 Not for：这一轮就跑完整回归 → dj-fullstack-testing；只验收本次交付 → dj-check。"
 disable-model-invocation: true
 ---
 

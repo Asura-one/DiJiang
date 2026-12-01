@@ -1,6 +1,6 @@
 ---
 name: dj-questionnaire
-description: "把用户无法独自回答的决策变成一个问卷，交给能回答的那个人。Grill the send, not the subject. 触发词：问卷、questionnaire、问谁、别人决策、发问卷、他才知道。"
+description: "把用户无法独自回答的决策变成一个问卷，交给能回答的那个人。Grill the send, not the subject. 触发词：问卷、questionnaire、问谁、别人决策、发问卷、他才知道。 Not for：答案在用户自己手上、要逐轮问清 → dj-grill；只是把问题记进任务清单 → dj-split。"
 disable-model-invocation: true
 ---
 

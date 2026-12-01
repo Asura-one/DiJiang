@@ -1,6 +1,6 @@
 ---
 name: dj-grill
-description: "不留情的深度拷问：走遍决策树的每个分支，直到达成共享理解。一次一个问题，追到没有模糊为止。 触发词：拷问、grill、对齐需求、逐轮确认、需求不清、想法细化。"
+description: "不留情的深度拷问：走遍决策树的每个分支，直到达成共享理解。一次一个问题，追到没有模糊为止。 触发词：拷问、grill、对齐需求、逐轮确认、需求不清、想法细化。 Not for：只想知道该走哪条流程 → dj-ask；想法大到超过一个会话 → dj-wayfinder。"
 disable-model-invocation: true
 ---
 

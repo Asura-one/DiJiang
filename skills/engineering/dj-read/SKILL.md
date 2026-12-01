@@ -1,6 +1,6 @@
 ---
 name: dj-read
-description: "获取 URL 和 PDF，然后总结或返回干净的 Markdown。不用于仓库里已有的本地文本文件（直接读取即可）。 触发词：看这个链接、读一下、看看这个网页、抓取网页、read this、check this URL、fetch this page"
+description: "获取 URL 和 PDF，然后总结或返回干净的 Markdown。不用于仓库里已有的本地文本文件（直接读取即可）。 触发词：看这个链接、读一下、看看这个网页、抓取网页、read this、check this URL、fetch this page Not for：把资料系统调研成结论 → dj-research；把外部项目做法吸收进自有项目 → dj-absorb。"
 ---
 
 # Read: 阅读任何 URL 或 PDF
