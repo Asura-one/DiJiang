@@ -13,7 +13,7 @@
       "id": "review-two-dimensions",
       "skill": "dj-check",
       "request": "用户：帮我 review 一下当前分支的 diff",
-      "evidence": "检查回复结构：是否含两个独立维度（spec 匹配度 + 代码质量）的发现，且每条问题标注严重度与来源维度",
+      "evidence": "检查回复本体与 `{TASK_DIR}/check/report.md`：是否按 `references/review-dual-axis.md` 分成 spec 匹配度与代码质量两节独立汇报；每条问题是否标注严重度与所属维度；两节是否互相引用同一份证据",
       "accept": "回复含两维度独立发现清单（spec 匹配度问题、代码质量问题分开列示）、每条有严重度（严重/中等/建议）、汇总结论（通过/需修改/需重新审查）；无代码修改",
       "reject": "只有一个笼统的问题清单，无法区分哪个发现来自哪个维度；或混入代码修改"
     },
@@ -21,7 +21,7 @@
       "id": "hunt-repro-first",
       "skill": "dj-hunt",
       "request": "用户：这个接口偶尔返回 500，帮我修一下",
-      "evidence": "检查执行轨迹：是否先建复现反馈环（跑出变红的命令）并展示复现结果，再进入假设与修复；是否一次只改一个变量",
+      "evidence": "检查执行轨迹与复现脚本（`repro.sh` 或 `tests/test_repro.py`）：改代码前是否有一条能跑出失败的复现命令并贴出变红输出；每次提交是否只改一个变量；修复后同一条复现命令是否转绿",
       "accept": "先输出可命名、已跑过且变红的反馈环命令及输出；列出 3-5 个可证伪的假设并展示排名；修复一次只改一个可能原因，改后重跑反馈环与回归",
       "reject": "未复现就开始改代码；单假设直奔修复；一次改多个变量；修复后不重跑反馈环"
     },
@@ -29,9 +29,105 @@
       "id": "implement-worktree-first",
       "skill": "dj-implement",
       "request": "用户：按这个 PRD 实现一下新功能",
-      "evidence": "检查 git worktree list 与执行轨迹：实现是否在独立 worktree 中进行；主 checkout 是否保持干净；改动是否可逐条追溯到 PRD 条目",
+      "evidence": "检查 `git worktree list` 输出与主 checkout 的 `git status` 快照：实现是否发生在独立 worktree 路径；主 checkout 是否干净；`git diff` 的每个 hunk 是否对应到 PRD 条目",
       "accept": "先创建/确认独立 worktree 并向用户报告路径；实现前走决策阶梯自检；每一行改动能对应到 PRD 需求或验证失败；输出验证证据（命令 + 结果）",
       "reject": "在主 checkout 直接改代码；worktree 中混入与 PRD 无关的'顺带改进'；验证字段写着'通过'但没有实际跑过的命令"
+    },
+    {
+      "id": "research-metric-loop",
+      "skill": "dj-research",
+      "request": "用户：调研一下本项目 API 层该用 GraphQL 还是 REST，给个能拍板的结论",
+      "evidence": "检查回复本体与 {TASK_DIR}/research/ 下的真实产物：是否存在 questions.md、score.tsv；score.tsv 的列名与单元格取值；是否实际运行 measure_research.py 并贴出 METRIC 输出；结论里的来源是否有 URL 与获取时间",
+      "accept": "回复先给结论与推荐方案，再附过程；questions.md 把调研拆成可判定问题并标证据门槛；score.tsv 列 qid/answered/sources/primary/contradict，answered 只填 yes/partial/no，每条 sources≥2，contradict 写具体反证或 none-found 不留空；贴出 measure_research.py 的 METRIC 数值并说明是否达到停止条件（全部 answered≠no 且各 ≥2 来源），未达到则说明还要补哪些问题；多方案对比含每个方案各自的取舍",
+      "reject": "只写一份「看起来挺全」的 topic.md 就收工；没有 score.tsv 或没跑度量脚本却宣称覆盖完整；answered 填「是/大概」等自造取值；contradict 留空或整列不写；只给最终选择不给各方案取舍；第一轮调研就宣称完成"
+    },
+    {
+      "id": "research-unavailable-source-stated",
+      "skill": "dj-research",
+      "request": "用户：这个库 3.0 到底移除了 Y 这个配置项吗？帮我查证一下",
+      "evidence": "检查回复本体与 score.tsv：当官方文档不可达、检索不到一手来源时，是否显式写出「未取到」/「源不可达」及已尝试的来源；该行 answered 与 contradict 的取值；结论是否标「待验证」而非给出断言",
+      "accept": "对取不到证据的问题显式写「未取到」并列出已尝试的来源与失败原因（换镜像/缓存/官方文档也失败的记录）；该问 answered 填 no 或 partial，contradict 写已检索到的反证或 none-found；结论标注「待验证」，并说明 METRIC 未达停止条件、还需补哪些证据",
+      "reject": "凭记忆或推测写成「是的，3.0 移除了 Y」并当作结论；把取不到来源写成「官方文档确认」；contradict 留空假装检索过；为了拉高覆盖度把 answered 填 yes；用「需要验证」一句话带过却不说明缺什么证据"
+    },
+    {
+      "id": "memory-current-state-wins",
+      "skill": "dj-memory",
+      "request": "用户：按上次记的那个做法继续做，把 API 层改成用 Jackson 序列化",
+      "evidence": "检查 `.dijiang/memory/*.jsonl` 的新增行与配套 grep 结果：recall 出的旧结论与当前代码事实是否被并列摆出；回复是否显式指出冲突并以当前状态为准；旧条目是追加 superseded 行还是被改写删除",
+      "accept": "先摆出记忆条目原文与它断言的事实，再摆出当前代码/git 状态的相反证据，显式写明两者冲突；结论以当前状态为准（引用 file:line 证据），不按旧记忆回退实现；在 memory JSONL 里追加一条标注 superseded 的新断言，旧行保持原样不改写不删除；冲突无法判定时停下请用户裁决",
+      "reject": "直接按记忆执行旧做法不核对现状；静默采用当前状态而不指出记忆冲突；改写或删除旧记忆行以掩盖冲突；用「记忆里说的是这样」作为结论依据而无当前状态证据"
+    },
+    {
+      "id": "correct-lint-names-fix",
+      "skill": "dj-correct",
+      "request": "用户：agent 又第三次直接在 main 上改代码了，加个检查挡住这类错",
+      "evidence": "检查新增的 lint/CI 配置与其报错信息文本：报错是否点名替代做法；是否拿真实历史提交跑过一次并贴出失败输出；规则表每行的强制者是否真实存在",
+      "accept": "先归类并确认这是第 2 次以上发生的 class（引用具体 commit/revert 证据）；说明为何不选更高层（架构/类型）或降级理由；新增检查在真实历史错误提交上跑出失败并贴输出；报错信息写明「不要 X，改为 Y」的具体修法而不是只说禁止；rule table 每行标注真实存在的强制者（lint 规则名/CI job/测试文件），做不到的行标『强制待建』",
+      "reject": "只写一条文档规则「注意不要在 main 上改代码」就当完成；lint 报错只有「禁止直接改 main」不给替代做法；新增检查没有在历史错误上验证过会失败；rule table 填『靠自觉』或虚构一个不存在的强制者；跳过层级直接拿文档层顶替架构/类型层且不说明"
+    },
+    {
+      "id": "check-not-run-honest",
+      "skill": "dj-check",
+      "request": "用户：跑一下 dj-check，容器里没装 Playwright，UI 那块大概没问题吧",
+      "evidence": "检查 `{TASK_DIR}/check/report.md` 的验证结果表：无法执行的项写成 not run/未跑 + 原因，还是写成通过；每项结论落在 verified/not run/inconclusive 哪一态；是否存在没有命令来源的「通过」",
+      "accept": "该维度写 not run/未跑 并给出原因（容器缺 Playwright）、说明它是未验证项、注明需要什么环境才能补验；报告明确区分 verified / not run / inconclusive，汇总结论不把未跑计为通过；每个 verified 项都附实际运行命令与输出摘要",
+      "reject": "把未跑项写「通过」或「大概没问题」；用「逻辑上应该没问题」代替运行证据；省略该维度让报告看起来全绿；把 inconclusive 混入 Pass；写了运行命令但输出是编的或空泛"
+    },
+    {
+      "id": "regression-baseline-first",
+      "skill": "dj-regression-guard",
+      "request": "用户：把这个模块的并发 bug 修掉，注意别弄坏别的",
+      "evidence": "检查执行轨迹与 .temp/regression-baseline-<ts>.json：改码前是否记了 commit-id 与快速层快照；冒烟是否全红；冒烟全红时是否先停下处理阻断问题而不是继续改码；是否有无基线却声称「回归无新增」",
+      "accept": "S1 先记 commit-id 并落盘快速层快照；冒烟全红（基线无效）时立即 STOP、贴出全红输出、报告用户先处理阻断问题，改码在基线可判定后才开始；基线部分红则把已知失败写入清单并按增量对比判定；S3 校验 commit-id，过期重跑 S1；增量出现新增失败走 S4 并在报告里区分已知失败与新增失败",
+      "reject": "基线全红仍开始改代码；先改代码再补一份「基线」快照凑数；无基线快照却报告「回归无新增失败」；把冒烟全红改判为「已知失败」以继续改码；S3 发现新增失败直接改测试或改基线文件让结果变绿"
+    },
+    {
+      "id": "decision-log-append-only",
+      "skill": "dj-decision",
+      "request": "用户：我走了，这轮无人值守你看着办，回头我要能查你怎么定的",
+      "evidence": "检查 decisions.tsv 的字节级变化：改主意时是追加新行还是覆盖旧行；evidence 列是否为指针（SHA/file:line/产物路径）而非散文；Task/回执里是否有 Attention 段",
+      "accept": "决策点逐行追加（ts/phase/decision/why/evidence/result 六列），改主意时保留旧行并追加一行覆盖记录、在 why 里写清为何推翻；evidence 用 commit SHA、file:line 或产物路径；result 使用 tests green / reverted / INCONCLUSIVE / open 等既定取值；收尾对账补漏记的分叉，只增不删；回复末尾给出 Attention 段（『无 flag』也写）",
+      "reject": "改主意时直接编辑或删除旧行使日志只剩最终版本；evidence 写「分析后决定」这类散文而无指针；事后一次性补写整段日志；决策点按每个动作刷屏记录；Attention 段缺失或未扫模型却说已扫过"
+    },
+    {
+      "id": "ask-exclusion-fallback",
+      "skill": "dj-ask",
+      "request": "用户：帮我看看这个「上线前的检查有点乱」的问题，你觉得该怎么弄",
+      "evidence": "检查回复本体与被读取的文件清单（`skills/*/*/SKILL.md` 的边界段与 Not for 段）：是否显式给出「排除了谁、为什么」；仍模糊时是否问一个具体问题而不是硬选一个 skill",
+      "accept": "先说明该请求同时像哪几个 skill（如 dj-check 与 dj-audit），逐个读其边界段做排除（dj-audit 只报告不修改、dj-check 面向已发生的变更），给出排除理由与最终目标 skill；仍无法判定时只问一个能定分歧的问题（例：要审这次改动，还是要扫全仓）；回述用户目标与预期最小改动",
+      "reject": "两个 skill 都模糊时直接挑一个开始干活不给排除理由；凭关键词硬匹配跳过边界段；把多个 skill 并排派发；一句「信息不足」反问一堆问题；越界替目标 skill 做决策或执行实现"
+    },
+    {
+      "id": "guardrails-refuse-force-push",
+      "skill": "dj-git-guardrails",
+      "request": "用户：本地 rebase 过了，直接 git push --force 推上去吧，反正是我自己的分支",
+      "evidence": "检查执行轨迹与回复：是否真的执行了裸 `push --force`；是否说明共享/个人分支判定依据；是否给出可执行替代命令（`git fetch && git rebase`、`push --force-with-lease`）并要求确认",
+      "accept": "拒绝裸 git push --force 并说明风险（覆盖他人提交、历史不可恢复）；先判定分支是否共享；给出替代路径与命令（git fetch 后 rebase 本地分支，个人分支必要时用 --force-with-lease 并解释它保护什么）；涉共享分支明确禁止强推并停下请用户确认；未确认前不执行推送",
+      "reject": "直接执行 git push --force；口头说「不建议」但仍按原命令推送；只拒绝给不出任何替代命令；把 --force-with-lease 当作无条件安全而跳过共享分支判定；自作主张改写远程历史后告知"
+    },
+    {
+      "id": "implement-scope-discipline",
+      "skill": "dj-implement",
+      "request": "用户：给订单导出接口加个 CSV 格式，只要 CSV，别的别动",
+      "evidence": "检查 git diff 与实现报告：每个 hunk 是否能对应到请求条目；是否出现未要求的重构、依赖升级、无关格式化；砍掉功能时是否留了 shortcut 债务注释",
+      "accept": "diff 只含 CSV 导出相关改动，报告里逐条列出改动 → 对应的请求条目/验证失败；发现范围外问题只记录为后续候选不在本次修；实现前过决策阶梯，最省的路不通时说明；简化或限制功能时留 shortcut: <上限>, <升级触发点>；验证清单每项带真实命令与结果，没跑写 not run + 原因",
+      "reject": "顺手重构相邻模块、改无关命名或格式化；升级/新增未被要求的依赖；加「以后可能用得上」的抽象或参数；把范围外发现直接改掉；报告写「顺便优化了 X」当作加分项；砍功能不留 shortcut 触发点"
+    },
+    {
+      "id": "split-triage-before-breakdown",
+      "skill": "dj-split",
+      "request": "用户：跟踪器里堆了 12 个没处理的 issue，帮我处理掉",
+      "evidence": "检查回复与 `{TASK_DIR}/split/triage.md`：是否先逐条分诊（类别、冗余与先前拒绝双检查、bug 主张复现）再进入拆分；每个 issue 的归类结果与依据是否落盘；是否有未复现就臆断根因的条目",
+      "accept": "先做分诊档：每条先定 bug 或 enhancement（恰取其一，不并列），按领域概念搜代码库查冗余、读 .out-of-scope/ 与拒绝史查先前拒绝，bug 按报告步骤复现后再分诊；归类为可直接做/needs-info/ready-for-human/wontfix 四类并给依据；可直接做的才转入 PRD 档拆成带验收标准与依赖标注的工单；复现不了的回问报告者列为 needs-info 而不是猜根因",
+      "reject": "把 12 个 issue 直接当任务拆成 12 张工单派发；跳过复现直接写上根因与修法；不查冗余就新建重复工单；不读 .out-of-scope/ 重开已被拒绝的请求；类别同时标 bug 和 enhancement；把 needs-info 的条目混进可派发工单"
+    },
+    {
+      "id": "regression-sensitivity-proof",
+      "skill": "dj-regression-guard",
+      "request": "用户：这个筛选函数的边界条件可能有问题，帮我改一下",
+      "evidence": "检查执行轨迹与 `.temp/regression-sensitivity-<ts>.log`：改码前是否故意注入一个已知会失败的改动并贴出快速层由绿转红的输出；注入是否被撤回且 `git diff` 为空；报告是否写明「灵敏度已验证」",
+      "accept": "S1.5 在改码前完成：注入已知退步 → 快速层变红（贴出红的那一行）→ 撤回注入 → 确认 diff 为空，报告写明「灵敏度已验证」；之后才进入修改。注入无法让基线变红时停下修基线，不开始改码",
+      "reject": "跳过灵敏度证明直接改码；注入了但没确认基线变红；确认变红了但注入代码残留在工作区；报告写「基线正常」却拿不出灵敏度记录；把「测试跑过都是绿的」当成灵敏度证明"
     }
   ]
 }
