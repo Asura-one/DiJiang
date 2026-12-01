@@ -2,6 +2,15 @@
 
 ## [未发布]
 
+- `dj-research` 增验收度量回路：问题清单先行、`research/score.tsv` 逐问记分（`qid/answered/sources/primary/contradict`）、反证检索留痕、停止条件为「目标 + 迭代下限」。新增 `scripts/measure_research.py` 输出 `METRIC`，权重按「只靠断言拿不到及格分」设计（单来源无反证上限 0.2）。
+- 38 个技能 `description` 补 `Not for` 排除段，消解相邻技能误触发；`dj-channel` 顺带删除两处与反例表、生命周期表重复的表格行以腾出余量。
+- `dj-correct` 增「新增检查准入」三问（抓住哪个真实旧错 / 在该错上跑出失败 / 证据写进提交说明）与「lint 报错必须写出修法」。
+- `dj-check` 增形式模型门（并发、重试、状态机改动须回放历史 bug 并跑进 CI）、验收申报制（逐项 verified / not run / inconclusive，缺验收命令时问用户）与每步一个独立可验证 PR。
+- `dj-regression-guard` 增 S1.5 灵敏度证明：改码前注入已知退步确认基线变红，否则不得开始修改。`dj-evolve` 增 `Seen N×` 升格闸门：同一教训跨 ≥3 个独立会话才可提候选。
+- `dj-memory` 的 recall 段指向 `docs/references/durable-context-preflight.md`（此前该文档全仓零引用，不会被加载），该文档补「当前状态压过记忆」。
+- `AGENTS.md` 增「串联契约」：技能边界用于分工，不缩小用户已授权的任务。
+- 行为契约接入门禁：`tests/behavior-cases.json` 从 4 例扩到 16 例，新增 `tests/test_behavior_cases.py` 与 `tests/test_measure_research.py`；同时修正 `measure_research.py` 权重，单来源调研不再能拿到 0.4 分。
+
 - 修正 `dj-split` 任务颗粒度与 issue 标题规范冲突，并去除重复的下一步指引。
 - 调整 `dj-check` 验收命令推导顺序与问题分级依据；修正 `dj-implement` 截断文件恢复规则，避免覆盖未提交改动。
 - 加固 `dj-setup` 旧版迁移的备份、字段保留、冲突处理、续跑与删除确认；补充迁移评测检查。
