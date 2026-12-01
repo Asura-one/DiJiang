@@ -1,6 +1,6 @@
 ---
 name: dj-channel
-description: "多 agent 协作通道：生成子代理执行任务、跨 agent 协作、进度检查、通道日志调试。 触发词：子代理、多 agent、协作通道、生成 agent、spawn、channel、派任务。"
+description: "多 agent 协作通道：生成子代理执行任务、跨 agent 协作、进度检查、通道日志调试。 触发词：子代理、多 agent、协作通道、生成 agent、spawn、channel、派任务。 Not for：单 agent 就能做完 → dj-implement。"
 disable-model-invocation: true
 ---
 
@@ -38,8 +38,6 @@ disable-model-invocation: true
 |------|------|
 | 需要另一个 agent 独立 brainstorm | spawn brainstorm 角色，task 里写清探索域 |
 | 并行验证 | spawn Verifier（只读权限）与 Builder 同时运行 |
-| 长时间运行的任务 | spawn 后台 worker，定期查进度 |
-| 跨 agent 消息传递 | send 中间结果，附角色边界 |
 | 调试卡住的 worker | 先列活跃通道定位，再查该通道 trace/状态 |
 
 ## 组织模式与角色纪律

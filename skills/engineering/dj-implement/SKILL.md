@@ -2,7 +2,7 @@
 name: dj-implement
 name_cn: 实现代码
 description_cn: "按计划实现特性代码，遵守 git 安全工作流。用于实现特性、修复或基于计划/issue 的变更。"
-description: "按计划实现特性代码，遵守 git 安全工作流。 触发词：实现、写代码、implement、开始做、按计划做、开发。"
+description: "按计划实现特性代码，遵守 git 安全工作流。 触发词：实现、写代码、implement、开始做、按计划做、开发。 Not for：行为复杂、要先用测试锁定 → dj-tdd；独立于主应用的一次性脚本 → dj-script。"
 ---
 
 深度细节：edit 冲突与 Python 补丁 → `references/edit-conflicts.md`；工具链陷阱（multiedit 部分落盘/CRLF 假 diff/uv 测试/stash 归因/go:embed/端口影子/PowerShell 判定/容器镜像构建）→ `references/tooling-pitfalls.md`；spec 拆分 → `references/ticket-decomposition.md`；Windows 主机 + WSL 混合工具链 → `references/windows-wsl-toolchain.md`；OpenAPI 契约先行与代码生成 → `references/openapi-codegen.md`。

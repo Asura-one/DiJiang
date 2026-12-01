@@ -1,6 +1,6 @@
 ---
 name: dj-research
-description: "技术调研与信息收集。在任务规划或实现期间查找外部信息、比较方案、验证技术可行性。 触发词：调研、研究、比较、对比、可行性、research、investigate、figure out。"
+description: "技术调研与信息收集。在任务规划或实现期间查找外部信息、比较方案、验证技术可行性。 触发词：调研、研究、比较、对比、可行性、research、investigate、figure out。 Not for：只做原文取回 → dj-read；把外部材料升格为技能 → dj-absorb；纯判断取舍 → dj-reason。"
 ---
 
 ## Outcome Contract
@@ -8,7 +8,7 @@ description: "技术调研与信息收集。在任务规划或实现期间查找
 | 项目 | 内容 |
 |---|---|
 | **Outcome** | 结构化的调研产出，记录在 `{TASK_DIR}/research/` |
-| **Done when** | 调研问题已回答，发现已写入 research/，剩余不确定性已记录 |
+| **Done when** | `research/score.tsv` 全部 `answered≠no` 且各 ≥2 来源，发现已写入 research/，剩余不确定性已记录 |
 | **Evidence** | research/ 下的文件 |
 | **Output** | 每专题一个文件，记录发现、来源、权衡和未决项 |
 
@@ -41,6 +41,16 @@ description: "技术调研与信息收集。在任务规划或实现期间查找
 
 调研结论影响 `prd.md`、`design.md` 或 `implement.md` 时，用 `dj-output` 更新对应文档。调研本身不直接修改这些文档。
 
+## 验收回路
+
+调研有度量，不靠"看起来挺全"。
+
+1. **问题清单先行** — 开工前把调研拆成可判定问题写入 `research/questions.md`，每条标证据门槛：一手来源 / ≥2 独立来源 / 交叉验证。
+2. **逐问记分** — 写 `research/score.tsv`，列 `qid / answered / sources / primary / contradict`；`answered` 只填 `yes` / `partial` / `no`。
+3. **反证检索** — 每条结论至少检索一次"什么会推翻它"，结果写入 `contradict`；找不到写 `none-found`，不留空。
+4. **停止条件 = 目标 + 迭代下限** — 例："全部 answered≠no 且各 ≥2 来源，且已迭代 ≥2 轮"。第一轮就收工视为未完成。
+
+覆盖度由 `scripts/measure_research.py` 从 `score.tsv` 算出并输出 `METRIC`，可用于自动化迭代。
 ## 调研约定
 
 - 一个调研专题一个文件，命名：`research/<topic-slug>.md`（英文）

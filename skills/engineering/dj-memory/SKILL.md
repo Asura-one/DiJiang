@@ -1,6 +1,6 @@
 ---
 name: dj-memory
-description: "项目管理记忆：存储/召回发现、经验、纠正和模式，管理 .dijiang/memory/ 下的 JSONL 文件。也承担跨会话检索：上次怎么解的、之前讨论过吗。 触发词：记录、记忆、recall、存教训、项目经验、findings、写记忆、上次怎么解的、之前讨论过吗、历史会话、session 洞察、记忆检索、想起来了。"
+description: "项目管理记忆：存储/召回发现、经验、纠正和模式，管理 .dijiang/memory/ 下的 JSONL 文件。也承担跨会话检索：上次怎么解的、之前讨论过吗。 触发词：记录、记忆、recall、存教训、项目经验、findings、写记忆、上次怎么解的、之前讨论过吗、历史会话、session 洞察、记忆检索、想起来了。 Not for：写 ADR 或术语表 → dj-decision / dj-domain-modeling；把经验升格进技能 → dj-evolve。"
 ---
 
 # 项目记忆管理
@@ -38,7 +38,7 @@ description: "项目管理记忆：存储/召回发现、经验、纠正和模�
 
 ### 回忆 (recall)
 
-读取 `.dijiang/memory/` 下的 JSONL 文件，按关键词或类型检索相关记忆。返回匹配的记忆条目。
+读取 `.dijiang/memory/` 下的 JSONL 文件，按关键词或类型检索相关记忆。返回匹配的记忆条目。与当前状态冲突时的处置 → `docs/references/durable-context-preflight.md` §当前状态压过记忆。
 
 ### 何时召回（跨会话判断）
 

@@ -1,6 +1,6 @@
 ---
 name: dj-codebase-design
-description: "代码结构设计：决定代码放在哪、模块如何划分、接口如何定义。\"先设计两次\"——设计一个方案，扔掉，再设计一个更好的。 触发词：结构设计、放在哪、模块划分、架构设计、codebase design、design twice。"
+description: "代码结构设计：决定代码放在哪、模块如何划分、接口如何定义。\"先设计两次\"——设计一个方案，扔掉，再设计一个更好的。 触发词：结构设计、放在哪、模块划分、架构设计、codebase design、design twice。 Not for：界面与视觉层设计 → dj-design；只判断架构取舍、不动结构 → dj-reason。"
 ---
 
 # Codebase Design: 代码结构设计

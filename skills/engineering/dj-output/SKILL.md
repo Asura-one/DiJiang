@@ -1,6 +1,6 @@
 ---
 name: dj-output
-description: "创建和维护项目文档（PRD、设计文档等），并确保文档与代码双向对齐。 触发词：写文档、PRD、设计文档、做文档、输出文档、记录决策。"
+description: "创建和维护项目文档（PRD、设计文档等），并确保文档与代码双向对齐。 触发词：写文档、PRD、设计文档、做文档、输出文档、记录决策。 Not for：对账已有文档与实现 → dj-gov；只记录决策轨迹 → dj-decision。"
 disable-model-invocation: true
 ---
 

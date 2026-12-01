@@ -2,7 +2,7 @@
 name: dj-hunt
 name_cn: 系统化排障
 description_cn: "系统化排查 bug：先定位根因再修复，擅长回归与『以前好现在坏』；覆盖反馈环、假设排名与回归护送。"
-description: "系统化排查 bug：先定位根因，再修复。尤其擅长回归和\"以前好现在坏\"的情况。 触发词：修 bug、出错了、报错、crash、不工作、坏了、hunt、调查、排查。"
+description: "系统化排查 bug：先定位根因，再修复。尤其擅长回归和\"以前好现在坏\"的情况。 触发词：修 bug、出错了、报错、crash、不工作、坏了、hunt、调查、排查。 Not for：全仓扫问题、无具体现象 → dj-audit。"
 ---
 
 参考：`skills/engineering/dj-ponytail/references/decision-ladder.md`、`skills/engineering/dj-implement/references/code-task-contract.md`。深度细节：反馈环 10 方法 → `references/diagnose-feedback-loop.md`；置信度门禁与实战长案例（重叠原因/静默降级/生成未消费/防护路径）→ `references/hypothesis-and-cases.md`。

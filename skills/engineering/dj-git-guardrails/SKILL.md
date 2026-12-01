@@ -1,6 +1,6 @@
 ---
 name: dj-git-guardrails
-description: "Git 操作安全护栏：防止危险操作，推前检查，保护 main 分支。 触发词：git 安全、保护分支、推前检查、guardrails、push 前检查、force push。"
+description: "Git 操作安全护栏：防止危险操作，推前检查，保护 main 分支。 触发词：git 安全、保护分支、推前检查、guardrails、push 前检查、force push。 Not for：执行收尾的提交与归档 → dijiang-finish-work；解决进行中的合并冲突 → dj-merge-conflict。"
 ---
 
 # Git Guardrails: Git 安全护栏

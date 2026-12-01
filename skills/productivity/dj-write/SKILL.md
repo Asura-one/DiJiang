@@ -1,6 +1,6 @@
 ---
 name: dj-write
-description: "文字润色：去除 AI 味，让中英文文本读起来自然。不改词汇，只删表演。 触发词：润色、改文字、rewrite、polish、去 AI 味、改语气、写得更自然。"
+description: "文字润色：去除 AI 味，让中英文文本读起来自然。不改词汇，只删表演。 触发词：润色、改文字、rewrite、polish、去 AI 味、改语气、写得更自然。 Not for：从零产出 PRD 或设计文档 → dj-output；写技能或给 agent 的规则文档 → dj-meta。"
 ---
 
 ## Outcome Contract

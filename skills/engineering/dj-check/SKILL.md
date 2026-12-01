@@ -1,6 +1,6 @@
 ---
 name: dj-check
-description: "交付质量闸门：验证 diff 质量、功能完整性、安全性和回归风险，输出 finish-work 收口证据；也承担 PR/分支审查（Spec 匹配 + 代码质量双轴独立汇报）。 触发词：check、质量门禁、验收、验证、检查交付、finish-work 前检查、审查、检查代码、审一下、code review、帮我看一下代码。"
+description: "交付质量闸门：验证 diff 质量、功能完整性、安全性和回归风险，输出 finish-work 收口证据；也承担 PR/分支审查（Spec 匹配 + 代码质量双轴独立汇报）。 触发词：check、质量门禁、验收、验证、检查交付、finish-work 前检查、审查、检查代码、审一下、code review、帮我看一下代码。 Not for：全栈回归测试 → dj-fullstack-testing；造/维护验证技能 → dj-verify；没有具体现象的全仓健康检查 → dj-audit。"
 ---
 
 ## Outcome Contract
@@ -8,7 +8,7 @@ description: "交付质量闸门：验证 diff 质量、功能完整性、安全
 | 项目 | 内容 |
 |---|---|
 | **Outcome** | 质量门禁报告（各维度 Pass/Fail + 证据） |
-| **Done when** | diff 质量、功能完整性、安全性、回归风险全部检查完成 |
+| **Done when** | diff 质量、功能完整性、安全性、回归风险全部检查完成；多步交付每步一个独立可验证 PR，不留到最后统一验 |
 | **Evidence** | 各维度检查日志、运行命令输出 |
 | **Output** | 结构化质量报告给 dijiang-finish-work |
 
@@ -26,8 +26,10 @@ description: "交付质量闸门：验证 diff 质量、功能完整性、安全
 - **可验证** — 每个断言都必须有对应的运行命令或可复核操作
 - **不自欺** — 跑不了的测试写 `not run` + 原因，不美化
 - **只报告，不改代码** — 发现问题时标注位置和方向，不在本 skill 修
-- **证据三态** — 结论按 `references/evidence-gate.md` 三层证据分态：verified / not run / inconclusive，「证据不足」是合法结论
+- **证据三态** — 结论按 `references/evidence-gate.md` 三层证据分态：verified / not run / inconclusive，「证据不足」是合法结论；缺验收命令时问用户，不默认通过
 - **性能数字** — 报告或据此决策性能数字前，先过 `references/measurement-review.md` 七问，审的是一句话不是「测过没有」
+- **建模门槛** `references/formal-model-gate.md`：并发/状态机/重试类先建模
+- **验收申报** `references/verification-declaration.md`：已跑/未跑逐项列
 
 ## 工作流
 
@@ -108,14 +110,6 @@ git diff --stat HEAD
 2. 先从任务与项目配置推导验收命令；仍无法确定时再问用户，未运行的检查标 `not run`。
 3. 发现安全漏洞必须标为 ❌ 阻塞
 4. 问题按 `references/review-dual-axis.md` 分类为阻塞 / 应改 / Nit / FYI，不含糊
-
-## Gotchas
-
-| Gotcha | 后果 | 预防 |
-|---|---|---|
-| 发现了 bug 顺手修了 | check 不应该是修改者 | 记下来，返回 dj-hunt |
-| 没验证命令就默认通过 | 验证不充分 | 问用户验收命令 |
-| 分类标准模糊 | 阻塞/非阻塞不清 | 每个问题必须标注 |
 
 参考规范：`references/intensity-levels.md`（强度等级：支持 lite/full/ultra）、`references/output-markers.md`（输出标记）。
 

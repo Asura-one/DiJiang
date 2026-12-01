@@ -2,7 +2,7 @@
 name: dijiang-finish-work
 name_cn: 收尾工作
 description_cn: "收尾当前 session：质量验证、版本决策、提交、归档任务。所有 git 提交和任务归档只在这里发生。"
-description: "收尾当前 session：质量验证、版本决策、提交、归档任务。所有 git 提交和任务归档只在这里发生。 触发词：收尾、提交、归档、收工、finish work、commit、结束会话。
+description: "收尾当前 session：质量验证、版本决策、提交、归档任务。所有 git 提交和任务归档只在这里发生。 触发词：收尾、提交、归档、收工、finish work、commit、结束会话。 Not for：只对账文档与实现、不做提交归档 → dj-gov；复盘本会话经验 → dj-evolve。
 **下一步**：收口归档后，建议下一步调用 `dj-evolve` 复盘本 session 的可复用经验（有升格候选时按 SCOPE 升格判据筛选）。"
 disable-model-invocation: true
 ---

@@ -1,6 +1,6 @@
 ---
 name: dj-merge-conflict
-description: "解决进行中的 git merge/rebase 冲突。 触发词：合并冲突、解决冲突、conflict、merge 冲突、rebase 冲突。"
+description: "解决进行中的 git merge/rebase 冲突。 触发词：合并冲突、解决冲突、conflict、merge 冲突、rebase 冲突。 Not for：推前检查与分支保护 → dj-git-guardrails；没有冲突、只是收尾提交 → dijiang-finish-work。"
 ---
 
 # 解决合并冲突

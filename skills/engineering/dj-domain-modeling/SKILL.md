@@ -1,6 +1,6 @@
 ---
 name: dj-domain-modeling
-description: "统一语言（Ubiquitous Language）：检查代码中的术语一致性，标记工程师术语 vs 业务术语的差异，更新共享术语表。 触发词：术语、统一语言、领域建模、ubiquitous language、术语不一致。"
+description: "统一语言（Ubiquitous Language）：检查代码中的术语一致性，标记工程师术语 vs 业务术语的差异，更新共享术语表。 触发词：术语、统一语言、领域建模、ubiquitous language、术语不一致。 Not for：文档与实现全面对账 → dj-gov；靠逐轮问答对齐需求 → dj-grill。"
 ---
 
 # Domain Modeling: 统一语言

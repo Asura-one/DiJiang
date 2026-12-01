@@ -2,7 +2,7 @@
 name: dj-meta
 name_cn: 技能写作指南
 description_cn: "Skill 写作指南：dj-* 设计原则与写作规范，创建审查技能并为 agent 写文档提供规范。"
-description: "Skill 写作指南：记录 dj-* 的设计原则和写作规范，用于创建和审查技能；也为 agent 写文档（AGENTS.md/CLAUDE.md 及指针文档）提供写作规范。 触发词：写 skill、创建技能、skill 规范、技能指南、agent 文档、AGENTS.md、写作规范、为 agent 写、文档规范、meta。"
+description: "Skill 写作指南：记录 dj-* 的设计原则和写作规范，用于创建和审查技能；也为 agent 写文档（AGENTS.md/CLAUDE.md 及指针文档）提供写作规范。 触发词：写 skill、创建技能、skill 规范、技能指南、agent 文档、AGENTS.md、写作规范、为 agent 写、文档规范、meta。 Not for：写 PRD 或设计文档 → dj-output。"
 disable-model-invocation: true
 ---
 

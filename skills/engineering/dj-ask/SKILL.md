@@ -1,6 +1,6 @@
 ---
 name: dj-ask
-description: "DiJiang 全局路由：flow 路径图 + 单请求分流。回答『这个任务该走什么流程』『DiJiang 有哪些 workflow』，也识别单个新请求并路由到对应 skill（显式输出目标与理由）。 触发词：有什么流程、workflow、flow、该走什么、用哪个 skill、技能路线、ask、新任务、帮忙、做一下、有个想法、有个需求。"
+description: "DiJiang 全局路由：flow 路径图 + 单请求分流。回答『这个任务该走什么流程』『DiJiang 有哪些 workflow』，也识别单个新请求并路由到对应 skill（显式输出目标与理由）。 触发词：有什么流程、workflow、flow、该走什么、用哪个 skill、技能路线、ask、新任务、帮忙、做一下、有个想法、有个需求。 Not for：已有具体报错待排查 → dj-hunt；只想取回网页或 PDF 原文 → dj-read。"
 disable-model-invocation: true
 ---
 
