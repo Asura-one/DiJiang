@@ -24,3 +24,5 @@
 ### 结论
 ✅ 通过 / ❌ 阻塞 / ⚠ 有条件通过
 ```
+
+「验证结果」表按 `references/verification-declaration.md` 申报：每项要么给命令与输出摘要，要么显式写「未跑」+ 原因，不许省略；并发/状态机/重试类改动另加一行模型项，口径见 `references/formal-model-gate.md`。
