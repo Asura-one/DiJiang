@@ -27,7 +27,7 @@
 
 ## 字段约定（ADR-008）
 
-- **`writer`**：多 agent（dj-channel 子代理）写同一 JSONL 时记录写入者身份——冲突归因与信任分级的前提；主 agent 写入可省略
+- **`writer`**：并行子代理写同一 JSONL 时记录写入者身份——冲突归因与信任分级的前提；主 agent 写入可省略
 - **`[主题域]` 首标签**：content 首个方括号短标签（`[ENV]` `[GIT-SAFETY]` `[SKILL-名]`…），供 grep 快速过滤
 - **skill 相关记忆用指针不复制**：content 写「见 skills/xxx 的 Y 节」而非复制技能正文——防记忆与技能双写漂移（单一权威源原则）
 - **`last_confirmed`**：条目最近一次被验证的时间戳，元记忆 review 操作的依据

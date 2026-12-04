@@ -12,13 +12,13 @@
 | Minimize Reader Load | `dj-codebase-design`（深度/局部性词汇） |
 | Model the Domain | `dj-domain-modeling` |
 | Experience First | `dj-design` |
-| Exhaust the Design Space | `dj-channel`（竞争择优：`references/arena.md`） |
+| Exhaust the Design Space | `docs/references/agent-orchestration.md`（竞争择优六阶段） |
 | Build the Lever | `dj-script`（造工具不手工，部分覆盖） |
 | Sequence Work into Verifiable Units | `dj-split` + `dj-tdd`（垂直切片） |
 | Prove It Works | `dj-check`（evidence-gate 证据三态） |
 | Fix Root Causes | `dj-hunt`（根治不打补丁） |
 | Test Behavior, Not Implementation | `dj-tdd` |
-| Guard the Context Window | `dj-channel`（批量路由子代理、主线程留摘要） |
+| Guard the Context Window | `docs/references/agent-orchestration.md`（角色分离与 trace；主线程只留摘要） |
 
 ## 二、本轮融合已落地（2026-11 P0/P1）
 
@@ -39,7 +39,7 @@
 | Type System Discipline | 让非法状态不可表示，边界处 parse 外部数据 | 工程常识层，暂无 skill 落点 |
 | Make Operations Idempotent | 命令/生命周期在崩溃重试下收敛到同一终态 | 工程常识层 |
 | Migrate Callers Then Delete Legacy APIs | 新内部 API 落地时同批迁移全部调用方并删旧路径 | `dj-implement` |
-| Separate Before Serializing Shared State | 并发写同一文件/分支/键 → 先消除共享再考虑加锁 | `dj-channel`/工程常识层 |
+| Separate Before Serializing Shared State | 并发写同一文件/分支/键 → 先消除共享再考虑加锁；`docs/references/agent-orchestration.md`/工程常识层 |
 
 ## 四、明确不采纳
 

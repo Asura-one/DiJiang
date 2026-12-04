@@ -6,6 +6,9 @@
 **模式**：仅评估不改（Phase 0.5 测试 prompt + Phase 1 基线），未进入优化循环
 **实测**：dim8 用 5 个独立子 agent 全量对比（with_skill vs baseline），47/47 full_test（0 dry_run）
 
+> 状态：本报告是 2026-10-28 的历史快照。当前 skill 数已变化：`dj-session-insight`、`dj-writing-for-agents`、`dj-patch` 已不存在；`dj-channel` 已移除，方法迁入 `docs/references/agent-orchestration.md` 与 `skills/engineering/dj-split/references/worker-contract.md`。分数与改进项仅供历史回溯。
+
+
 ---
 
 ## 一、总分卡（结构 + 实测加权）

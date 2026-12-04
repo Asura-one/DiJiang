@@ -40,7 +40,7 @@
 | dj-split 阻塞边 | frontier 的唯一数据源，不另建依赖系统 |
 | dj-implement worktree | 每票一个 worktree，集成分支作为 base |
 | dj-regression-guard 快速层 | 每次合入跑一次，作为「集成态可跑」证据 |
-| dj-channel worker 契约 | 每个 implementer 都注入契约，回报必须带 SHA 与命令 |
+| 并行 worker 契约 | 每个 implementer 都注入契约，回报必须带 SHA 与命令（见 `skills/engineering/dj-split/references/worker-contract.md`） |
 | dj-decision 决策日志 | 合入与重算 frontier 记一行，长任务可回溯 |
 
 ## 失败模式

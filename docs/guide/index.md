@@ -101,11 +101,7 @@ DiJiang 是纯 skill 架构：所有工作流通过调用 skill 完成，无运�
 
 ### 场景 E：并行任务
 
-```
-1. Call "dj-channel" 生成多个子 agent
-2. 每个子 agent 独立执行一个任务
-3. 收集结果，汇总到主流程
-```
+平台原生子代理直接派活：一任务一 worktree，任务正文注入开工契约（`skills/engineering/dj-split/references/worker-contract.md`）；角色边界与竞争择优见 `docs/references/agent-orchestration.md`。收集结果后按 `dj-check` 证据门验收并汇总到主流程。
 
 ## Worktree 工作流
 

@@ -1,6 +1,6 @@
 ---
 name: dj-handoff
-description: "Session 交接：将当前对话压缩为结构化交接文档，让下一个 agent 无缝接手。 触发词：handoff、交接、换个session、接手、总结一下当前状态。 Not for：新会话直接接着做、不需交接文档 → dijiang-continue；给多个 agent 并行派活 → dj-channel。"
+description: "Session 交接：将当前对话压缩为结构化交接文档，让下一个 agent 无缝接手。 触发词：handoff、交接、换个session、接手、总结一下当前状态。 Not for：新会话直接接着做、不需交接文档 → dijiang-continue；多 agent 并行派活走平台原生子代理。"
 disable-model-invocation: true
 ---
 

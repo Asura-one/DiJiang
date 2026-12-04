@@ -60,7 +60,6 @@
 | 知识治理收尾 | `dj-gov` | user |
 | Git 护栏 | `dj-git-guardrails` | model |
 | 技能自进化 | `dj-evolve` | user |
-| 多 agent 通道 | `dj-channel` | user |
 
 ### Session 管理
 
@@ -122,7 +121,8 @@ none → planning → in_progress → completed → archived
 
 ## 参考文档
 
-- `docs/references/` — 14 个跨技能参考（反模式、决策阶梯、代码任务合约等）
+- `docs/references/` — 跨技能参考（反模式、决策阶梯、代码任务合约等）
+- `docs/references/agent-session-lessons.md` — 跨 agent 会话可复用经验（交接、隔离、验证、知识沉淀）
 - `docs/adr/` — 架构决策记录
 - `CONTEXT.md` — 领域术语表
 

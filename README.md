@@ -69,7 +69,6 @@ cp -r skills/ /path/to/your-project/
 | `dj-handoff` | user | 跨 session 交接 |
 | `dj-gov` | user | 知识治理收尾 |
 | `dj-git-guardrails` | model | Git 护栏 |
-| `dj-channel` | user | 多 agent 通道 |
 | `dj-meta` | user | 架构自省 |
 
 #### Session 管理

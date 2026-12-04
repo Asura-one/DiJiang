@@ -1,6 +1,7 @@
 # 参考项目融合扫描归档 · 2026-11-18
 
 > 本文件为归档详情（候选卡片全表 + 三批落地记录 + 审计口径），速览与当前结论见 `docs/guide/fusion-scan-2026-11-18.md`。
+> 归档中的 `dj-channel` 落点已迁移：开工/验收契约见 `skills/engineering/dj-split/references/worker-contract.md`，角色分离与竞争择优见 `docs/references/agent-orchestration.md`。
 
 # 参考项目融合扫描 · 2026-11-18
 

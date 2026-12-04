@@ -21,7 +21,7 @@ pstack 与 DiJiang 结构同构：poteto-mode hub ↔ dj-ask 单一入口路由�
 | `dj-verify` | 做个验证技能/功能地图/验证可复用 | dj-fullstack-testing 是引擎它造资产；feature map 维护走 dj-gov |
 | 回述规则 → 并入 dj-ask 单请求路由 | 自动生效 | 与 grill 分层：清晰任务回述即开工，不清才升级拷问 |
 
-**P1（内嵌补强）**：benchmark 七问 → `dj-fullstack-testing/references/benchmark-checklist.md`；arena 择优嫁接 → `dj-channel/references/arena.md`；reflect 三透镜 + 机制层优先 → `dj-evolve`；24 原则四档映射 → `docs/references/principles-glossary.md`（真缺口 7 条待 dj-evolve 二次复现判、不采纳 1 条留痕）。
+**P1（内嵌补强）**：benchmark 七问 → `dj-fullstack-testing/references/benchmark-checklist.md`；arena 择优嫁接 → `docs/references/agent-orchestration.md`；reflect 三透镜 + 机制层优先 → `dj-evolve`；24 原则四档映射 → `docs/references/principles-glossary.md`（真缺口 7 条待 dj-evolve 二次复现判、不采纳 1 条留痕）。
 
 **明确不采纳**：poteto-mode 整体路由/playbooks（与 dj-ask 重复）；Never Block on the Human（与确认红线冲突）。
 

@@ -74,7 +74,7 @@ SKILL.md 保留核心路由规则；不确定某句话路由到哪、或多个 s
 | "总结经验/沉淀技能/自进化" | `dj-evolve` |
 | "整理文档/知识治理/文档和代码对不上/收尾时同步文档/洁癖清理工作区" | `dj-gov`（知识治理收尾：文档/规则/记忆与代码对齐） |
 | "记忆/上次怎么解的/之前讨论过吗/项目经验/找历史发现" | `dj-memory`（跨会话记忆检索与写入） |
-| "子代理/多 agent/派任务/生成 agent/协作通道" | `dj-channel`（多 agent 协作通道） |
+| "子代理/多 agent/派任务/生成 agent/协作通道" | 平台原生子代理（拆任务 → `dj-split`；契约见 `skills/engineering/dj-split/references/worker-contract.md`） |
 | "配置/CI secret/凭据/点三方仪表盘/一次性迁移/手动步骤" | `dj-wizard`（生成交互式 bash 向导，人类走步骤） |
 | "消息没接住/刚才没听懂/换个说法再讲/纠正理解" | `dj-wait-what`（用 CONTEXT.md 词汇重讲） |
 | "问卷/需要问别人/给别人填的表/采访别人" | `dj-questionnaire`（拷问发送对象，反向 grill） |
