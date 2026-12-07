@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 你不可能记住每个 skill，所以问。路由图会过时：对任何 skill 下断言或跳步前，先读其 SKILL.md 验证——SKILL.md 是事实源，本图只是索引。
 
-一条 **flow** 是穿过 skill 的路径。多数沿一条**主流程**走，两条**入口匝道**汇入；其余独立。详注（独立工具 / 词汇层 / Session 管理 / 阶段边界）→ `references/skill-catalog.md`；单请求关键词表与歧义消解细则 → `references/routing-table.md`。
+一条 **flow** 是穿过 skill 的路径。多数沿一条**主流程**走，两条**入口匝道**汇入；其余独立。单请求关键词表、歧义消解细则与阶段边界纪律 → `references/routing-table.md`。
 
 ## 主流程：idea → ship
 
@@ -20,7 +20,7 @@ disable-model-invocation: true
 
    无论哪种，实现切片的红绿纪律按 **`dj-implement`** / **`dj-tdd`** 执行（两者为**并行入口、由主会话选择**；实现内联遵守 Code Task TDD Contract，不在 implement 内再派发 tdd skill），改码被 **`dj-regression-guard`** 三明治护送，完结跑 **`dj-check`**（Standards + Spec 两轴，结论走证据三态 verified / not run / inconclusive）后提交。交付后 **`dijiang-finish-work`** 收口（质量验证/提交/归档）→ **`dj-evolve`** 沉淀可复用经验进技能体系——完成闭环。
 
-步骤 1–3 的上下文窗口与阶段边界纪律 → `references/skill-catalog.md`
+步骤 1–3 的上下文窗口纪律 → `references/routing-table.md`
 
 ## 入口匝道
 
@@ -41,7 +41,7 @@ disable-model-invocation: true
 
 ## 词汇层
 
-model-invoked 参考在其它 skill *下面* 运行，各是词汇唯一真相源（`dj-domain-modeling`、`dj-codebase-design`、`dj-memory`、`dj-git-guardrails`），详注见 catalog。
+model-invoked 参考在其它 skill *下面* 运行，各是词汇唯一真相源（`dj-domain-modeling`、`dj-codebase-design`、`dj-memory`、`dj-git-guardrails`），边界以各自 SKILL.md 为准。
 
 ## 失败模式
 

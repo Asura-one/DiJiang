@@ -19,66 +19,57 @@
 
 ## Skill 路由
 
-### 核心流程
+技能清单由各技能 frontmatter 机械生成，不要手改：改完任一 `SKILL.md` 跑 `python3 scripts/gen_skill_index.py --write`。`user` = 仅用户显式触发，`model` = 模型可自动触发。flow 路径图、关键词表与阶段边界见 `skills/engineering/dj-ask/`。
 
-| 场景 | Skill | 调用模式 |
-|------|-------|---------|
-| 新任务 / 全局流程 / 该走什么 | `dj-ask` | user |
-| 需求对齐 | `dj-grill` | user |
-| PRD / 设计文档 | `dj-output` | user |
-| PRD 拆分 / Issue 分诊 | `dj-split`（分诊档：零散 issue 先分诊再拆） | user |
-| 大块工作规划 | `dj-wayfinder` | user |
-| 功能实现 | `dj-implement` | model |
-| 测试驱动开发 | `dj-tdd` | model |
-| Bug / 回归排查 | `dj-hunt` | model |
-| 改码回归保护 | `dj-regression-guard` | model |
-| 全栈回归测试 | `dj-fullstack-testing` | model |
-| 合并冲突解决 | `dj-merge-conflict` | model |
-| 代码审查 / 质量门禁 | `dj-check` | model |
+<!-- SKILL-INDEX:BEGIN -->
 
-### 辅助能力
+| Skill | 调用模式 | 触发 / 用途 |
+|-------|---------|-------------|
+| `dijiang-continue` | user | 恢复当前任务 |
+| `dijiang-finish-work` | user | 收尾当前 session |
+| `dijiang-start` | user | 启动 DiJiang session |
+| `dj-absorb` | user | 有选择地吸收外部项目的设计模式、交互… |
+| `dj-ask` | user | DiJiang 全局路由 |
+| `dj-audit` | user | 全仓审计 |
+| `dj-check` | model | 交付质量闸门 |
+| `dj-codebase-design` | model | 代码结构设计 |
+| `dj-correct` | user | 挖掘 agent 重复犯的错误类别，… |
+| `dj-decision` | user | 为无人值守/长期/多阶段任务保留可审… |
+| `dj-design` | user | 前端 UI 设计 |
+| `dj-domain-modeling` | model | 统一语言（Ubiquitous La… |
+| `dj-evolve` | model | 任务收尾时回顾本 session 的… |
+| `dj-fullstack-testing` | model | 全栈系统回归测试引擎 |
+| `dj-git-guardrails` | model | Git 操作安全护栏 |
+| `dj-gov` | user | 知识治理收尾 |
+| `dj-grill` | user | 不留情的深度拷问 |
+| `dj-handoff` | user | Session 交接 |
+| `dj-hunt` | model | 系统化排查 bug |
+| `dj-implement` | model | 按计划实现特性代码，遵守 git 安… |
+| `dj-loop` | model | 无人值守 loop 的设计与评审 |
+| `dj-memory` | model | 项目管理记忆 |
+| `dj-merge-conflict` | model | 解决进行中的 git merge/r… |
+| `dj-meta` | user | Skill 写作指南 |
+| `dj-output` | user | 创建和维护项目文档（PRD、设计文档… |
+| `dj-ponytail` | model | 强制最懒但真正有效的解决方案 |
+| `dj-prototype` | user | 造废品验证设计 |
+| `dj-read` | model | 获取 URL 和 PDF，然后总结或… |
+| `dj-reason` | model | 推理增强 |
+| `dj-regression-guard` | model | 改码三明治回归协议 |
+| `dj-remix` | user | 系统化地 1:1 复刻一个网站或 A… |
+| `dj-research` | model | 技术调研与信息收集 |
+| `dj-script` | user | 脚本和工具编写 |
+| `dj-setup` | user | 初始化 DiJiang 项目状态或从… |
+| `dj-split` | user | 将 PRD 拆分为独立可执行任务，或… |
+| `dj-tdd` | model | 测试驱动开发 |
+| `dj-verify` | user | 为项目生成可复用的本地验证技能 ve… |
+| `dj-wayfinder` | user | 规划一个大块工作（超过一个 sess… |
+| `dj-wizard` | model | 生成一个交互式 bash 向导，引导… |
+| `dj-questionnaire` | user | 把用户无法独自回答的决策变成一个问卷… |
+| `dj-teach` | user | 在当前工作区教用户一个新技能或概念 |
+| `dj-wait-what` | user | 停 |
+| `dj-write` | model | 文字润色 |
 
-| 场景 | Skill | 调用模式 |
-|------|-------|---------|
-| 全仓审计 / 技术债 / 健康检查 | `dj-audit` | user |
-| 架构自省 / 为 agent 写文档 | `dj-meta` | user |
-| 推理透镜 | `dj-reason` | model |
-| 技术调研 | `dj-research` | model |
-| 吸收外部材料 | `dj-absorb` | user |
-| 无人值守 loop 设计与评审 | `dj-loop` | user |
-| 领域建模 | `dj-domain-modeling` | model |
-| 代码结构设计 | `dj-codebase-design` | model |
-| UI/UX 设计实现 | `dj-design` | user |
-| 原型验证 | `dj-prototype` | user |
-| 站点再造 | `dj-remix` | user |
-| 脚本编写 | `dj-script` | user |
-| 文字润色 | `dj-write` | model |
-| URL/PDF 阅读 | `dj-read` | model |
-| 极简纪律 | `dj-ponytail` | model |
-| 人类步骤向导 | `dj-wizard` | model |
-| Session 交接 | `dj-handoff` | user |
-| 知识治理收尾 | `dj-gov` | user |
-| Git 护栏 | `dj-git-guardrails` | model |
-| 技能自进化 | `dj-evolve` | user |
-
-### Session 管理
-
-| 场景 | Skill | 调用模式 |
-|------|-------|---------|
-| 项目初始化 / 迁移 | `dj-setup` | user |
-| 启动会话 | `dijiang-start` | user |
-| 继续会话 | `dijiang-continue` | user |
-| 收尾工作 | `dijiang-finish-work` | user |
-| 记忆管理 | `dj-memory` | model |
-
-### Productivity
-
-| 场景 | Skill | 调用模式 |
-|------|-------|---------|
-| 文字润色 | `dj-write` | model |
-| 决策问卷 | `dj-questionnaire` | user |
-| 消息重述 | `dj-wait-what` | user |
-| 跨会话教学 | `dj-teach` | user |
+<!-- SKILL-INDEX:END -->
 
 ## 工作流状态机
 

@@ -88,3 +88,9 @@ SKILL.md 保留核心路由规则；不确定某句话路由到哪、或多个 s
 | re-entry | 任务仍 `planning` 时，用原始用户请求重新走本 skill 路由，不绕过 worktree check（见 `dj-git-guardrails`） |
 | 回述与 grill 分层 | grill 是需求不清的逐轮拷问门禁；回述是清晰任务的 3 秒防跑偏，说了就走 |
 | 关键词或歧义拿不准 | 读本表上方各节（全量关键词表 + 歧义消解细则） |
+
+## 阶段边界（五选项）
+
+一个**阶段**是 session 内的一块工作（拷问/实现/QA）。边界五选项：**Continue**（零成本）/ **`dijiang-continue`**（恢复任务）/ **`dj-handoff`**（可移植 Markdown：新 harness、新目录、同事、中期分叉）/ **子 agent**（紧 scoped 发自己窗口拿报告）/ **`dj-memory`**（万不得已）。在边界**做**决定；阶段中期 continue 或拆子 agent。
+
+主流程步骤 1–3 保持在**一个不断开的上下文窗口**内（`dj-split` 前不要 compact/clear）；每个 `dj-implement` 从工单全新启动。

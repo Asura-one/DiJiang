@@ -359,12 +359,132 @@ def check_tail_pointers(rep, skills):
     rep.ok(f"tail pointers {len(TAIL_POINTERS)} 项")
 
 
+# ---------- 技能索引单源（skill-index / skill-counts / version） ----------
+# AGENTS.md 的技能表由 skills/*/*/SKILL.md frontmatter 机械渲染，禁止手改；
+# 仓库内不再允许手写技能数，任何 `N skills` / `N 个技能` 声明都会被 skill-counts 拦下。
+SKILL_INDEX_FILE = "AGENTS.md"
+SKILL_INDEX_BEGIN = "<!-- SKILL-INDEX:BEGIN -->"
+SKILL_INDEX_END = "<!-- SKILL-INDEX:END -->"
+SKILL_LABEL_MAX = 18
+COUNT_CLAIM_RE = re.compile(
+    r"\d+\s*(?:个\s*)?(?:engineering\s+|productivity\s+)?skills?\b|\d+\s*个\s*(?:工程\s*)?技能"
+)
+VERSION_DOC = "docs/references/version-management.md"
+VERSION_RE = re.compile(r"^##\s*\[(\d+\.\d+\.\d+)\]", re.M)
+
+def skill_label(desc):
+    """从 description 取「触发/用途」短标签：去触发词与 Not for 段，取首句首个分句，超长截断。"""
+    text = desc or ""
+    for marker in ("触发词：", "触发词:", "Not for：", "Not for:"):
+        idx = text.find(marker)
+        if idx >= 0:
+            text = text[:idx]
+    first = re.sub(r"\s+", " ", text.strip()).split("。")[0].strip()
+    for sep in ("：", "；", "，"):
+        head = first.split(sep)[0].strip()
+        if len(head) >= 4:
+            first = head
+            break
+    if len(first) > SKILL_LABEL_MAX:
+        first = first[:SKILL_LABEL_MAX].rstrip() + "…"
+    return first or "-"
+
+def render_skill_index(skills):
+    """渲染 AGENTS.md 的技能表块：按 bucket 分组、组内按技能名排序，全部来自 frontmatter。"""
+    rows = {}
+    for bucket, name, path in skills:
+        props, _ = parse_frontmatter(open(path, encoding="utf-8").read())
+        props = props or {}
+        mode = "user" if str(props.get("disable-model-invocation", "")).lower() == "true" else "model"
+        label = skill_label(props.get("description", ""))
+        rows.setdefault(bucket, []).append((props.get("name") or name, mode, label))
+    lines = [SKILL_INDEX_BEGIN, "", "| Skill | 调用模式 | 触发 / 用途 |", "|-------|---------|-------------|"]
+    for bucket in sorted(rows):
+        for name, mode, label in sorted(rows[bucket]):
+            lines.append(f"| `{name}` | {mode} | {label} |")
+    lines += ["", SKILL_INDEX_END]
+    return "\n".join(lines)
+
+def replace_skill_index(text, block):
+    """把 text 中的生成块替换为 block；缺标记时返回 None。"""
+    start = text.find(SKILL_INDEX_BEGIN)
+    end = text.find(SKILL_INDEX_END)
+    if start < 0 or end < start:
+        return None
+    return text[:start] + block + text[end + len(SKILL_INDEX_END):]
+
+def check_skill_index(rep, skills):
+    """索引单源守卫：生成块必须存在、与 frontmatter 重算一致、且每技能恰好一行。"""
+    p = os.path.join(ROOT, SKILL_INDEX_FILE)
+    if not os.path.isfile(p):
+        rep.fail(f"[skill-index] {SKILL_INDEX_FILE} 丢失——索引载体不存在")
+        return
+    text = open(p, encoding="utf-8").read()
+    block = render_skill_index(skills)
+    current = replace_skill_index(text, block)
+    if current is None:
+        rep.fail(f"[skill-index] {SKILL_INDEX_FILE} 缺 SKILL-INDEX 生成块标记——索引退化回手写")
+        return
+    if current != text:
+        rep.fail(f"[skill-index] {SKILL_INDEX_FILE} 技能表与 skills/*/*/SKILL.md 不一致——运行 python3 scripts/gen_skill_index.py --write")
+        return
+    names = re.findall(r"^\| `([^`]+)` \|", block, re.M)
+    expected = {parse_frontmatter(open(path, encoding="utf-8").read())[0].get("name") or name
+                for _, name, path in skills}
+    if len(names) != len(expected):
+        rep.fail(f"[skill-index] 技能表 {len(names)} 行 != 实际 {len(expected)} 个技能——有重复或缺失行")
+    elif set(names) != expected:
+        rep.fail(f"[skill-index] 技能表与实际技能集合不一致：缺 {sorted(expected - set(names))} 多 {sorted(set(names) - expected)}")
+    else:
+        rep.ok(f"skill-index 一致（{len(names)} 个技能，每技能一行）")
+
+def check_skill_counts(rep):
+    """计数声明守卫：生成块之外不允许出现手写技能数（历史实测值与正文数字都会漂移）。"""
+    hits = []
+    for p in _iter_docs():
+        rel = os.path.relpath(p, ROOT)
+        if rel == "CHANGELOG.md" or rel.startswith(os.path.join("docs", "adr") + os.sep):
+            continue
+        text = open(p, encoding="utf-8").read()
+        if rel == SKILL_INDEX_FILE:
+            text = replace_skill_index(text, "") or text
+        for lineno, line in enumerate(text.splitlines(), 1):
+            m = COUNT_CLAIM_RE.search(line)
+            if m:
+                hits.append(f"{rel}:{lineno} '{m.group(0)}'")
+    if hits:
+        rep.fail("[skill-counts] 手写技能数会漂移，改为交给生成块或删掉数字: " + "; ".join(hits))
+    else:
+        rep.ok("skill-counts 无手写技能数")
+
+def check_version_consistency(rep):
+    """版本一致性守卫：version-management.md 的「当前版本」必须等于 CHANGELOG 最新版本标题。"""
+    changelog = os.path.join(ROOT, "CHANGELOG.md")
+    if not os.path.isfile(changelog):
+        rep.fail("[version] CHANGELOG.md 丢失——版本权威面不存在")
+        return
+    versions = VERSION_RE.findall(open(changelog, encoding="utf-8").read())
+    if not versions:
+        rep.fail("[version] CHANGELOG.md 无 `## [X.Y.Z]` 版本标题——无法确定当前版本")
+        return
+    current = versions[0]
+    doc = os.path.join(ROOT, VERSION_DOC)
+    if not os.path.isfile(doc):
+        rep.fail(f"[version] {VERSION_DOC} 丢失")
+        return
+    m = re.search(r"当前版本[：:]\s*`?(\d+\.\d+\.\d+)`?", open(doc, encoding="utf-8").read())
+    if not m:
+        rep.fail(f"[version] {VERSION_DOC} 缺「当前版本：X.Y.Z」声明——无法机械校验")
+    elif m.group(1) != current:
+        rep.fail(f"[version] {VERSION_DOC} 当前版本 {m.group(1)} 与 CHANGELOG 最新 {current} 不一致——bump 时漏同步")
+    else:
+        rep.ok(f"version 一致性：{current}")
+
 # 索引载体文件（相对仓库根）；索引覆盖守卫用
 INDEX_FILES = {
     "agents": "AGENTS.md",
     "ask": [
         "skills/engineering/dj-ask/SKILL.md",
-        "skills/engineering/dj-ask/references/skill-catalog.md",
         "skills/engineering/dj-ask/references/routing-table.md",
     ],
 }
@@ -566,6 +686,9 @@ def main():
     check_ttl(rep)
     check_tail_pointers(rep, skills)
     check_index_coverage(rep, skills)
+    check_skill_index(rep, skills)
+    check_skill_counts(rep)
+    check_version_consistency(rep)
     check_phantom_scripts(rep)
     check_skill_size(rep, skills)
     check_orphan_assets(rep, skills)

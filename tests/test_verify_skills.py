@@ -205,6 +205,69 @@ class MutationTests(unittest.TestCase):
         self.assertTrue(any("幽灵脚本" in f and "ghost-audit.sh" in f for f in rep.fails), rep.fails)
 
 
+class SkillIndexGuardTests(unittest.TestCase):
+    """索引单源与版本一致性守卫：生成块、手写技能数、版本号三条都必须咬合。"""
+
+    def setUp(self):
+        self._orig_root = vs.ROOT
+        self.tmp = tempfile.mkdtemp(prefix="dj-index-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        vs.ROOT = self.tmp
+
+    def tearDown(self):
+        vs.ROOT = self._orig_root
+
+    def _write(self, rel, text):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path) or self.tmp, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def test_skill_index_drift_bites(self):
+        """突变：AGENTS.md 技能表与 frontmatter 不一致 → skill-index FAIL（防手改漂移）。"""
+        self._write("AGENTS.md", "# A\n\n<!-- SKILL-INDEX:BEGIN -->\n\n| `dj-stale` | user | 旧索引 |\n\n<!-- SKILL-INDEX:END -->\n")
+        self._write("skills/engineering/dj-live/SKILL.md", OK_SKILL)
+        rep = vs.Report()
+        vs.check_skill_index(rep, vs.discover())
+        assert rep.fails, "索引漂移必须被 skill-index 抓住"
+        assert any("skill-index" in f for f in rep.fails)
+
+    def test_skill_index_missing_markers_bites(self):
+        """突变：删掉生成块标记 → skill-index FAIL（防索引退化成手写清单）。"""
+        self._write("AGENTS.md", "# A\n\n| 场景 | Skill |\n|---|---|\n| 甲 | `dj-live` |\n")
+        self._write("skills/engineering/dj-live/SKILL.md", OK_SKILL)
+        rep = vs.Report()
+        vs.check_skill_index(rep, vs.discover())
+        assert any("标记" in f for f in rep.fails)
+
+    def test_skill_count_claim_bites(self):
+        """突变：正文手写技能数 → skill-counts FAIL（数字会漂移）。"""
+        self._write("README.md", "# R\n\n│   ├── engineering/       # 40 skills\n")
+        rep = vs.Report()
+        vs.check_skill_counts(rep)
+        assert rep.fails, "手写技能数必须被抓住"
+        assert any("skill-counts" in f for f in rep.fails)
+
+    def test_version_mismatch_bites(self):
+        """突变：version-management.md 落后于 CHANGELOG → version FAIL（bump 漏同步）。"""
+        self._write("CHANGELOG.md", "# 变更日志\n\n## [未发布]\n\n- 甲\n\n## [2.6.1] — 2026-11-20\n\n- 乙\n")
+        self._write("docs/references/version-management.md", "## 权威面\n\n- 当前版本：`2.4.1`\n")
+        rep = vs.Report()
+        vs.check_version_consistency(rep)
+        assert rep.fails, "版本漂移必须被抓住"
+        assert any("2.4.1" in f and "2.6.1" in f for f in rep.fails)
+
+    def test_skill_index_green_on_current_repo(self):
+        """绿灯基线：当前仓库索引与 frontmatter 一致，且无手写技能数残留。"""
+        vs.ROOT = self._orig_root
+        rep = vs.Report()
+        skills = vs.discover()
+        vs.check_skill_index(rep, skills)
+        vs.check_skill_counts(rep)
+        vs.check_version_consistency(rep)
+        assert not rep.fails, f"当前仓库三项新守卫必须全绿：{rep.fails}"
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
 

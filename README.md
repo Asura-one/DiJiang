@@ -29,66 +29,7 @@ cp -r skills/ /path/to/your-project/
 
 ## Skill 清单
 
-### Engineering（40 skills）
-
-#### 核心流程
-
-| Skill | 调用模式 | 触发 |
-|-------|---------|------|
-| `dj-ask` | user | 全局 flow 路由图 + 新任务分流（有哪些 workflow/该走什么/单请求路由） |
-| `dj-grill` | user | 需求不清、范围需要对齐 |
-| `dj-output` | user | PRD、design、spec 文档 |
-| `dj-split` | user | PRD 拆分 / Issue 分诊（分诊档） |
-| `dj-wayfinder` | user | 大块工作规划（决策票据地图） |
-| `dj-implement` | model | 特性代码实现 |
-| `dj-tdd` | model | 测试驱动开发 |
-| `dj-hunt` | model | bug、回归、根因排查 |
-| `dj-regression-guard` | model | 改码三明治回归协议（改前基线→改后回归） |
-| `dj-fullstack-testing` | model | 全栈回归测试引擎（全量模式） |
-| `dj-merge-conflict` | model | 合并冲突解决 |
-| `dj-check` | model | 代码审查、质量门禁 |
-
-#### 辅助能力
-
-| Skill | 调用模式 | 触发 |
-|-------|---------|------|
-| `dj-audit` | user | 全仓审计（含技术债/健康检查 profile） |
-| `dj-reason` | model | 复杂判断、认知校准 |
-| `dj-research` | model | 技术调研 |
-| `dj-absorb` | user | 吸收外部材料 |
-| `dj-loop` | user | 无人值守 loop 设计与评审（只设计不运行） |
-| `dj-domain-modeling` | model | 领域建模 |
-| `dj-codebase-design` | model | 代码结构设计 |
-| `dj-design` | user | UI/UX 设计实现 |
-| `dj-prototype` | user | 原型验证 |
-| `dj-remix` | user | 站点再造 |
-| `dj-script` | user | 脚本编写 |
-| `dj-read` | model | URL/PDF 阅读 |
-| `dj-ponytail` | model | 极简纪律、YAGNI |
-| `dj-wizard` | model | 人类步骤交互向导 |
-| `dj-handoff` | user | 跨 session 交接 |
-| `dj-gov` | user | 知识治理收尾 |
-| `dj-git-guardrails` | model | Git 护栏 |
-| `dj-meta` | user | 架构自省 |
-
-#### Session 管理
-
-| Skill | 调用模式 | 触发 |
-|-------|---------|------|
-| `dj-setup` | user | 项目初始化或迁移 |
-| `dj-memory` | model | 记忆管理（其他 skill 调用） |
-| `dijiang-start` | user | 启动会话 |
-| `dijiang-continue` | user | 继续会话 |
-| `dijiang-finish-work` | user | 收尾工作 |
-
-### Productivity（4 skills）
-
-| Skill | 调用模式 | 触发 |
-|-------|---------|------|
-| `dj-write` | model | 文字润色、去 AI 味 |
-| `dj-questionnaire` | user | 决策问卷生成 |
-| `dj-wait-what` | user | 消息重述 |
-| `dj-teach` | user | 跨会话教学（状态化教学工作区） |
+完整技能索引（每个技能的触发方式与调用模式）见 `AGENTS.md` 的「Skill 路由」一节。
 
 ## Canonical Workflow
 
@@ -123,7 +64,7 @@ paused
 ```
 DiJiang/
 ├── skills/
-│   ├── engineering/       # 40 skills
+│   ├── engineering/
 │   │   ├── dj-grill/SKILL.md
 │   │   ├── dj-implement/SKILL.md
 │   │   ├── dj-tdd/SKILL.md
@@ -133,7 +74,7 @@ DiJiang/
 │   │   ├── dijiang-start/SKILL.md
 │   │   ├── dijiang-continue/SKILL.md
 │   │   └── dijiang-finish-work/SKILL.md
-│   └── productivity/      # 4 skills
+│   └── productivity/
 │       └── dj-write/SKILL.md
 ├── docs/
 │   ├── adr/               # 架构决策记录

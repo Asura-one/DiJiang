@@ -2,6 +2,14 @@
 
 ## [未发布]
 
+### agent 面文本清理（item 135）
+
+- 技能索引收敛成单一事实源：`AGENTS.md` 的技能表改由 `skills/*/*/SKILL.md` frontmatter 机械生成（`scripts/gen_skill_index.py --write`），覆盖 43/43；删除 `dj-ask/references/skill-catalog.md`、README 技能表两份重复清单，唯一不重复的「阶段边界五选项」迁进 `routing-table.md`。
+- `verify_skills.py` 新增三条守卫：`skill-index`（生成块必须与 frontmatter 一致）、`skill-counts`（生成块之外禁止手写技能数）、`version`（`version-management.md` 的当前版本必须等于 CHANGELOG 最新版本标题）。
+- 修掉存量漂移：`docs/architecture.md` 手写技能树、`docs/design.md` bucket 计数、`docs/guide/context-diet-runbook.md` 实测口径里的手写技能数，`version-management.md` 当前版本 2.4.1 → 2.6.1。
+- 19 个 `test-prompts.json` 从零消费者接进 pytest（结构、技能名解析、必填字段），用例 115 → 154。
+- 删除 `docs/references/fusion-scan-archive-2026-11-18.md`（历史归档，结论速览保留在 `docs/guide/fusion-scan-2026-11-18.md`）。
+
 - `dj-research` 增验收度量回路：问题清单先行、`research/score.tsv` 逐问记分（`qid/answered/sources/primary/contradict`）、反证检索留痕、停止条件为「目标 + 迭代下限」。新增 `scripts/measure_research.py` 输出 `METRIC`，权重按「只靠断言拿不到及格分」设计（单来源无反证上限 0.2）。
 - 38 个技能 `description` 补 `Not for` 排除段，消解相邻技能误触发；`dj-channel` 顺带删除两处与反例表、生命周期表重复的表格行以腾出余量。
 - `dj-correct` 增「新增检查准入」三问（抓住哪个真实旧错 / 在该错上跑出失败 / 证据写进提交说明）与「lint 报错必须写出修法」。
@@ -15,6 +23,7 @@
 - 调整 `dj-check` 验收命令推导顺序与问题分级依据；修正 `dj-implement` 截断文件恢复规则，避免覆盖未提交改动。
 - 加固 `dj-setup` 旧版迁移的备份、字段保留、冲突处理、续跑与删除确认；补充迁移评测检查。
 - 移除 `dj-reason` 与硬规则/反例重复的 Gotchas，保留分析深度与推荐要求。
+- 口径（`git ls-tree -r -l`，基线 `e35b3e0` → 本批，含本条目自身）：`.md` 803,711 → 776,144 B（-27,567，-3.4%）、`.py` 166,092 → 187,029 B（+20,937，守卫、生成器与测试）、全仓 1,130,244 → 1,123,614 B（-6,630）。结论是「把复述文本换成可执行检查」，不是净减字节。
 
 ## [2.6.1] — 2026-11-20
 
@@ -30,7 +39,7 @@
 
 ## [2.6.0] — 2026-11-18
 
-参考项目融合批（A/B/C 三批 + 遗留瘦身批）：输入 referens/ 六项目更新、校样台对比报告（26 阶段 × Addy/Matt/Pstack）与琅嬛 11-09 后增量；经 5 只读子代理并行拆解 + 回源码四态重验，只收机制级可迁移点。全档案见 `docs/references/fusion-scan-archive-2026-11-18.md`（速览 `docs/guide/fusion-scan-2026-11-18.md`）。
+参考项目融合批（A/B/C 三批 + 遗留瘦身批）：输入 referens/ 六项目更新、校样台对比报告（26 阶段 × Addy/Matt/Pstack）与琅嬛 11-09 后增量；经 5 只读子代理并行拆解 + 回源码四态重验，只收机制级可迁移点。全档案已清理删除，速览见 `docs/guide/fusion-scan-2026-11-18.md`。
 
 ### 批 A：门禁与验证强化（门禁自身不被削弱）
 

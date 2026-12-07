@@ -58,6 +58,6 @@ skill 的 description 只写 做什么/什么时候用/**不用于什么**；近
 
 ## 首跑基线（2026-11-18）
 
-- description 总字符（43 skill）：14,801 → 4,888，**每轮省 9,913（-67%）**
+- description 总字符：14,801 → 4,888，**每轮省 9,913（-67%）**
 - 根 CLAUDE.md（与 AGENTS.md 全重复）：1,570 → 删除
 - 处置：删英文 "Use when" 从句（43 处）、删根 CLAUDE.md、触发词保留原位、dj-read 恢复负向边界、dj-decision 补触发词
