@@ -1,0 +1,305 @@
+{
+  "skill_refs": {
+    "engineering/dijiang-finish-work": [
+      "skills/engineering/dijiang-finish-work/references/finish-gates.md",
+      "skills/engineering/dijiang-finish-work/references/live-sync-checklist.md",
+      "skills/engineering/dijiang-finish-work/references/merge-request.md",
+      "skills/engineering/dijiang-finish-work/references/restricted-network-deploy.md"
+    ],
+    "engineering/dj-absorb": [
+      "skills/engineering/dj-absorb/references/absorption-checklist.md",
+      "skills/engineering/dj-absorb/references/fusion-templates.md",
+      "skills/engineering/dj-absorb/references/pstack-fusion-evaluation.md",
+      "skills/engineering/dj-check/references/design-modes.md",
+      "skills/engineering/dj-check/references/intensity-levels.md",
+      "skills/engineering/dj-check/references/output-markers.md",
+      "skills/engineering/dj-meta/references/anti-patterns.md"
+    ],
+    "engineering/dj-ask": [
+      "skills/engineering/dj-ask/references/routing-table.md"
+    ],
+    "engineering/dj-audit": [
+      "skills/engineering/dj-audit/references/HTML-REPORT.md",
+      "skills/engineering/dj-audit/references/audit-playbook.md",
+      "skills/engineering/dj-audit/references/coverage-ledger.md",
+      "skills/engineering/dj-audit/references/git-archaeology.md",
+      "skills/engineering/dj-audit/references/pattern-profile.md",
+      "skills/engineering/dj-meta/references/anti-patterns.md",
+      "skills/engineering/dj-ponytail/references/decision-ladder.md"
+    ],
+    "engineering/dj-check": [
+      "skills/engineering/dj-check/references/delivery-risk.md",
+      "skills/engineering/dj-check/references/design-modes.md",
+      "skills/engineering/dj-check/references/evidence-gate.md",
+      "skills/engineering/dj-check/references/finish-work-handoff.md",
+      "skills/engineering/dj-check/references/formal-model-gate.md",
+      "skills/engineering/dj-check/references/intensity-levels.md",
+      "skills/engineering/dj-check/references/measurement-review.md",
+      "skills/engineering/dj-check/references/output-markers.md",
+      "skills/engineering/dj-check/references/report-template.md",
+      "skills/engineering/dj-check/references/review-dual-axis.md",
+      "skills/engineering/dj-check/references/verification-declaration.md"
+    ],
+    "engineering/dj-codebase-design": [
+      "skills/engineering/dj-codebase-design/references/DESIGN-IT-TWICE.md",
+      "skills/engineering/dj-codebase-design/references/deepening.md"
+    ],
+    "engineering/dj-design": [
+      "skills/engineering/dj-design/references/design-details.md",
+      "skills/engineering/dj-design/references/dual-theme-tokens.md",
+      "skills/engineering/dj-design/references/verification-pitfalls.md"
+    ],
+    "engineering/dj-domain-modeling": [
+      "skills/engineering/dj-domain-modeling/references/adr-format.md",
+      "skills/engineering/dj-domain-modeling/references/context-format.md"
+    ],
+    "engineering/dj-evolve": [
+      "skills/engineering/dj-evolve/references/evolution-criteria.md",
+      "skills/engineering/dj-evolve/references/lesson-ledger.md",
+      "skills/engineering/dj-meta/references/trigger-testing.md"
+    ],
+    "engineering/dj-fullstack-testing": [
+      "skills/engineering/dj-audit/references/coverage-ledger.md",
+      "skills/engineering/dj-check/references/output-markers.md",
+      "skills/engineering/dj-fullstack-testing/references/benchmark-checklist.md",
+      "skills/engineering/dj-fullstack-testing/references/execution-detail.md",
+      "skills/engineering/dj-fullstack-testing/references/test-artifacts.md",
+      "skills/engineering/dj-implement/references/code-task-contract.md",
+      "skills/engineering/dj-meta/references/anti-patterns.md"
+    ],
+    "engineering/dj-git-guardrails": [
+      "skills/engineering/dj-git-guardrails/references/block-dangerous-git.sh"
+    ],
+    "engineering/dj-gov": [
+      "skills/engineering/dj-gov/references/agent-paths.md",
+      "skills/engineering/dj-gov/references/evidence-hierarchy.md",
+      "skills/engineering/dj-gov/references/final-selfcheck.md",
+      "skills/engineering/dj-gov/references/governance-audit.md",
+      "skills/engineering/dj-gov/references/release-checklist.md",
+      "skills/engineering/dj-gov/references/report-template.md",
+      "skills/engineering/dj-gov/references/sync-matrix.md"
+    ],
+    "engineering/dj-grill": [
+      "skills/engineering/dj-check/references/design-modes.md",
+      "skills/engineering/dj-domain-modeling/references/adr-format.md",
+      "skills/engineering/dj-domain-modeling/references/context-format.md",
+      "skills/engineering/dj-grill/references/diverge-first.md",
+      "skills/engineering/dj-grill/references/evidence-artifacts.md",
+      "skills/engineering/dj-grill/references/question-bank.md",
+      "skills/engineering/dj-meta/references/anti-patterns.md"
+    ],
+    "engineering/dj-hunt": [
+      "skills/engineering/dj-audit/references/coverage-ledger.md",
+      "skills/engineering/dj-hunt/references/diagnose-feedback-loop.md",
+      "skills/engineering/dj-hunt/references/hypothesis-and-cases.md",
+      "skills/engineering/dj-hunt/references/phase-details.md",
+      "skills/engineering/dj-implement/references/code-task-contract.md",
+      "skills/engineering/dj-ponytail/references/decision-ladder.md"
+    ],
+    "engineering/dj-implement": [
+      "skills/engineering/dj-implement/references/code-task-contract.md",
+      "skills/engineering/dj-implement/references/edit-conflicts.md",
+      "skills/engineering/dj-implement/references/git-workflow.md",
+      "skills/engineering/dj-implement/references/go-sftp-transfer.md",
+      "skills/engineering/dj-implement/references/openapi-codegen.md",
+      "skills/engineering/dj-implement/references/ticket-decomposition.md",
+      "skills/engineering/dj-implement/references/tooling-pitfalls.md",
+      "skills/engineering/dj-implement/references/verification-pitfalls.md",
+      "skills/engineering/dj-implement/references/windows-wsl-toolchain.md",
+      "skills/engineering/dj-ponytail/references/decision-ladder.md"
+    ],
+    "engineering/dj-loop": [
+      "skills/engineering/dj-check/references/evidence-gate.md",
+      "skills/engineering/dj-loop/references/agent-risk-review.md",
+      "skills/engineering/dj-loop/references/loop-design.md",
+      "skills/engineering/dj-loop/references/loop-runtime-checklist.md",
+      "skills/engineering/dj-loop/references/loop-spec.md",
+      "skills/engineering/dj-loop/references/loop-state.md",
+      "skills/engineering/dj-loop/references/three-asset-boundaries.md"
+    ],
+    "engineering/dj-memory": [
+      "docs/references/durable-context-preflight.md",
+      "skills/engineering/dj-memory/references/memory-layers.md",
+      "skills/engineering/dj-memory/references/quality-gates.md",
+      "skills/engineering/dj-memory/references/recall-playbook.md",
+      "skills/engineering/dj-meta/references/anti-patterns.md"
+    ],
+    "engineering/dj-meta": [
+      "skills/engineering/dj-meta/references/GLOSSARY.md",
+      "skills/engineering/dj-meta/references/agent-doc-mechanics.md",
+      "skills/engineering/dj-meta/references/anti-patterns.md",
+      "skills/engineering/dj-meta/references/context-diet.md",
+      "skills/engineering/dj-meta/references/extension-levels.md",
+      "skills/engineering/dj-meta/references/skill-fusion-pattern.md",
+      "skills/engineering/dj-meta/references/skill-template.md",
+      "skills/engineering/dj-meta/references/trigger-testing.md"
+    ],
+    "engineering/dj-output": [
+      "skills/engineering/dj-output/references/api-doc-template.md",
+      "skills/engineering/dj-output/references/doc-template.md",
+      "skills/engineering/dj-output/references/spec-derivation.md"
+    ],
+    "engineering/dj-ponytail": [
+      "skills/engineering/dj-ponytail/references/decision-ladder.md"
+    ],
+    "engineering/dj-prototype": [
+      "skills/engineering/dj-meta/references/anti-patterns.md",
+      "skills/engineering/dj-ponytail/references/decision-ladder.md",
+      "skills/engineering/dj-prototype/references/prototype-patterns.md"
+    ],
+    "engineering/dj-read": [
+      "skills/engineering/dj-read/references/read-pattern.md"
+    ],
+    "engineering/dj-reason": [
+      "skills/engineering/dj-check/references/design-modes.md",
+      "skills/engineering/dj-reason/references/steelman.md"
+    ],
+    "engineering/dj-regression-guard": [
+      "skills/engineering/dj-check/references/intensity-levels.md",
+      "skills/engineering/dj-implement/references/code-task-contract.md",
+      "skills/engineering/dj-ponytail/references/decision-ladder.md",
+      "skills/engineering/dj-regression-guard/references/jit-probes.md",
+      "skills/engineering/dj-regression-guard/references/protocol-details.md",
+      "skills/engineering/dj-regression-guard/references/quality-contract.md",
+      "skills/engineering/dj-regression-guard/references/sensitivity-check.md"
+    ],
+    "engineering/dj-remix": [
+      "skills/engineering/dj-meta/references/anti-patterns.md",
+      "skills/engineering/dj-ponytail/references/decision-ladder.md",
+      "skills/engineering/dj-remix/references/decomposition-checklist.md",
+      "skills/engineering/dj-remix/references/input-and-resume.md",
+      "skills/engineering/dj-remix/references/variation-playbook.md"
+    ],
+    "engineering/dj-script": [
+      "skills/engineering/dj-meta/references/anti-patterns.md",
+      "skills/engineering/dj-ponytail/references/decision-ladder.md"
+    ],
+    "engineering/dj-split": [
+      "skills/engineering/dj-split/references/issue-sync.md",
+      "skills/engineering/dj-split/references/task-graph.md"
+    ],
+    "engineering/dj-tdd": [
+      "skills/engineering/dj-implement/references/code-task-contract.md",
+      "skills/engineering/dj-meta/references/anti-patterns.md",
+      "skills/engineering/dj-ponytail/references/decision-ladder.md",
+      "skills/engineering/dj-tdd/references/mocking.md",
+      "skills/engineering/dj-tdd/references/testing-patterns.md"
+    ],
+    "engineering/dj-verify": [
+      "skills/engineering/dj-verify/references/verify-template.md"
+    ],
+    "productivity/dj-teach": [
+      "skills/productivity/dj-teach/references/GLOSSARY-FORMAT.md",
+      "skills/productivity/dj-teach/references/LEARNING-RECORD-FORMAT.md",
+      "skills/productivity/dj-teach/references/MISSION-FORMAT.md",
+      "skills/productivity/dj-teach/references/RESOURCES-FORMAT.md"
+    ],
+    "productivity/dj-write": [
+      "skills/engineering/dj-meta/references/anti-patterns.md",
+      "skills/productivity/dj-write/references/chinese-writing.md"
+    ]
+  },
+  "reference_inventory": [
+    "skills/engineering/dijiang-finish-work/references/finish-gates.md",
+    "skills/engineering/dijiang-finish-work/references/live-sync-checklist.md",
+    "skills/engineering/dijiang-finish-work/references/merge-request.md",
+    "skills/engineering/dijiang-finish-work/references/restricted-network-deploy.md",
+    "skills/engineering/dj-absorb/references/absorption-checklist.md",
+    "skills/engineering/dj-absorb/references/fusion-templates.md",
+    "skills/engineering/dj-absorb/references/pstack-fusion-evaluation.md",
+    "skills/engineering/dj-ask/references/routing-table.md",
+    "skills/engineering/dj-audit/references/HTML-REPORT.md",
+    "skills/engineering/dj-audit/references/audit-playbook.md",
+    "skills/engineering/dj-audit/references/coverage-ledger.md",
+    "skills/engineering/dj-audit/references/git-archaeology.md",
+    "skills/engineering/dj-audit/references/pattern-profile.md",
+    "skills/engineering/dj-check/references/delivery-risk.md",
+    "skills/engineering/dj-check/references/design-modes.md",
+    "skills/engineering/dj-check/references/evidence-gate.md",
+    "skills/engineering/dj-check/references/finish-work-handoff.md",
+    "skills/engineering/dj-check/references/formal-model-gate.md",
+    "skills/engineering/dj-check/references/intensity-levels.md",
+    "skills/engineering/dj-check/references/measurement-review.md",
+    "skills/engineering/dj-check/references/output-markers.md",
+    "skills/engineering/dj-check/references/report-template.md",
+    "skills/engineering/dj-check/references/review-dual-axis.md",
+    "skills/engineering/dj-check/references/verification-declaration.md",
+    "skills/engineering/dj-codebase-design/references/DESIGN-IT-TWICE.md",
+    "skills/engineering/dj-codebase-design/references/deepening.md",
+    "skills/engineering/dj-design/references/design-details.md",
+    "skills/engineering/dj-design/references/dual-theme-tokens.md",
+    "skills/engineering/dj-design/references/verification-pitfalls.md",
+    "skills/engineering/dj-domain-modeling/references/adr-format.md",
+    "skills/engineering/dj-domain-modeling/references/context-format.md",
+    "skills/engineering/dj-evolve/references/evolution-criteria.md",
+    "skills/engineering/dj-evolve/references/lesson-ledger.md",
+    "skills/engineering/dj-fullstack-testing/references/benchmark-checklist.md",
+    "skills/engineering/dj-fullstack-testing/references/execution-detail.md",
+    "skills/engineering/dj-fullstack-testing/references/test-artifacts.md",
+    "skills/engineering/dj-git-guardrails/references/block-dangerous-git.sh",
+    "skills/engineering/dj-gov/references/agent-paths.md",
+    "skills/engineering/dj-gov/references/evidence-hierarchy.md",
+    "skills/engineering/dj-gov/references/final-selfcheck.md",
+    "skills/engineering/dj-gov/references/governance-audit.md",
+    "skills/engineering/dj-gov/references/release-checklist.md",
+    "skills/engineering/dj-gov/references/report-template.md",
+    "skills/engineering/dj-gov/references/sync-matrix.md",
+    "skills/engineering/dj-grill/references/diverge-first.md",
+    "skills/engineering/dj-grill/references/evidence-artifacts.md",
+    "skills/engineering/dj-grill/references/question-bank.md",
+    "skills/engineering/dj-hunt/references/diagnose-feedback-loop.md",
+    "skills/engineering/dj-hunt/references/hypothesis-and-cases.md",
+    "skills/engineering/dj-hunt/references/phase-details.md",
+    "skills/engineering/dj-implement/references/code-task-contract.md",
+    "skills/engineering/dj-implement/references/edit-conflicts.md",
+    "skills/engineering/dj-implement/references/git-workflow.md",
+    "skills/engineering/dj-implement/references/go-sftp-transfer.md",
+    "skills/engineering/dj-implement/references/openapi-codegen.md",
+    "skills/engineering/dj-implement/references/ticket-decomposition.md",
+    "skills/engineering/dj-implement/references/tooling-pitfalls.md",
+    "skills/engineering/dj-implement/references/verification-pitfalls.md",
+    "skills/engineering/dj-implement/references/windows-wsl-toolchain.md",
+    "skills/engineering/dj-loop/references/agent-risk-review.md",
+    "skills/engineering/dj-loop/references/loop-design.md",
+    "skills/engineering/dj-loop/references/loop-runtime-checklist.md",
+    "skills/engineering/dj-loop/references/loop-spec.md",
+    "skills/engineering/dj-loop/references/loop-state.md",
+    "skills/engineering/dj-loop/references/three-asset-boundaries.md",
+    "skills/engineering/dj-memory/references/memory-layers.md",
+    "skills/engineering/dj-memory/references/quality-gates.md",
+    "skills/engineering/dj-memory/references/recall-playbook.md",
+    "skills/engineering/dj-meta/references/GLOSSARY.md",
+    "skills/engineering/dj-meta/references/agent-doc-mechanics.md",
+    "skills/engineering/dj-meta/references/anti-patterns.md",
+    "skills/engineering/dj-meta/references/context-diet.md",
+    "skills/engineering/dj-meta/references/extension-levels.md",
+    "skills/engineering/dj-meta/references/skill-fusion-pattern.md",
+    "skills/engineering/dj-meta/references/skill-template.md",
+    "skills/engineering/dj-meta/references/trigger-testing.md",
+    "skills/engineering/dj-output/references/api-doc-template.md",
+    "skills/engineering/dj-output/references/doc-template.md",
+    "skills/engineering/dj-output/references/spec-derivation.md",
+    "skills/engineering/dj-ponytail/references/decision-ladder.md",
+    "skills/engineering/dj-prototype/references/prototype-patterns.md",
+    "skills/engineering/dj-read/references/read-pattern.md",
+    "skills/engineering/dj-reason/references/steelman.md",
+    "skills/engineering/dj-regression-guard/references/jit-probes.md",
+    "skills/engineering/dj-regression-guard/references/protocol-details.md",
+    "skills/engineering/dj-regression-guard/references/quality-contract.md",
+    "skills/engineering/dj-regression-guard/references/sensitivity-check.md",
+    "skills/engineering/dj-remix/references/decomposition-checklist.md",
+    "skills/engineering/dj-remix/references/input-and-resume.md",
+    "skills/engineering/dj-remix/references/variation-playbook.md",
+    "skills/engineering/dj-split/references/issue-sync.md",
+    "skills/engineering/dj-split/references/task-graph.md",
+    "skills/engineering/dj-split/references/worker-contract.md",
+    "skills/engineering/dj-tdd/references/mocking.md",
+    "skills/engineering/dj-tdd/references/testing-patterns.md",
+    "skills/engineering/dj-verify/references/verify-template.md",
+    "skills/productivity/dj-teach/references/GLOSSARY-FORMAT.md",
+    "skills/productivity/dj-teach/references/LEARNING-RECORD-FORMAT.md",
+    "skills/productivity/dj-teach/references/MISSION-FORMAT.md",
+    "skills/productivity/dj-teach/references/RESOURCES-FORMAT.md",
+    "skills/productivity/dj-write/references/chinese-writing.md"
+  ]
+}

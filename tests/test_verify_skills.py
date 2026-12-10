@@ -8,6 +8,7 @@
 stdlib-only（unittest + tempfile），运行：
   python tests/test_verify_skills.py
 """
+import json
 import os
 import shutil
 import sys
@@ -325,3 +326,123 @@ class TestTailPointerGuards:
         rep = vs.Report()
         vs.check_phantom_scripts(rep)
         assert not rep.fails, f"当前仓库基线必须零幽灵: {rep.fails}"
+
+
+class SizeGuardTests(unittest.TestCase):
+    """体量口径守卫：按正文字符（剥 frontmatter）计数，不按整文件字符。"""
+
+    def setUp(self):
+        self._orig_root = vs.ROOT
+        self.tmp = tempfile.mkdtemp(prefix="dj-size-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        vs.ROOT = self.tmp
+
+    def tearDown(self):
+        vs.ROOT = self._orig_root
+
+    def _write(self, rel, text):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path) or self.tmp, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def _bodies(self, skills):
+        return {path: vs.parse_frontmatter(open(path, encoding="utf-8").read())[1]
+                for _, _, path in skills}
+
+    def test_body_over_limit_warns(self):
+        """突变：正文字符超 BODY_MAX → [size] WARN。"""
+        self._write("skills/engineering/dj-fat/SKILL.md",
+                    '---\nname: dj-fat\ndescription: "体量样本。触发词：体量。"\n---\n\n'
+                    + "正" * (vs.BODY_MAX + 1))
+        rep = vs.Report()
+        skills = vs.discover()
+        vs.check_skill_size(rep, skills, self._bodies(skills))
+        assert rep.warns, "正文字符超限必须被 size 抓住"
+        assert any("[size]" in w for w in rep.warns)
+
+    def test_whole_file_over_but_body_under_is_clean(self):
+        """反例回归：整文件（含 frontmatter）超阈值但正文不超，不得报 [size]。"""
+        self._write("skills/engineering/dj-trim/SKILL.md",
+                    '---\nname: dj-trim\ndescription: "' + "长" * 500 + '"\n---\n\n'
+                    + "正" * 2500)
+        rep = vs.Report()
+        skills = vs.discover()
+        bodies = self._bodies(skills)
+        text_len = len(open(skills[0][2], encoding="utf-8").read())
+        assert text_len > vs.BODY_MAX, "前提：整文件字符数超阈值"
+        assert len(bodies[skills[0][2]]) <= vs.BODY_MAX, "前提：正文未超阈值"
+        vs.check_skill_size(rep, skills, bodies)
+        assert not rep.warns, f"整文件超限不应按正文口径报警: {rep.warns}"
+
+
+class RefManifestGuardTests(unittest.TestCase):
+    """引用清单完整性：清单与实际引用双向漂移都必须 FAIL。"""
+
+    def setUp(self):
+        self._orig_root = vs.ROOT
+        self.tmp = tempfile.mkdtemp(prefix="dj-ref-manifest-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        vs.ROOT = self.tmp
+
+    def tearDown(self):
+        vs.ROOT = self._orig_root
+
+    def _write(self, rel, text):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path) or self.tmp, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def _good_manifest(self):
+        return {
+            "skill_refs": {"engineering/dj-ref": [
+                "skills/engineering/dj-ref/references/one.md",
+                "skills/engineering/dj-ref/references/two.md",
+            ]},
+            "reference_inventory": [
+                "skills/engineering/dj-ref/references/one.md",
+                "skills/engineering/dj-ref/references/two.md",
+            ],
+        }
+
+    def _fixture(self, manifest):
+        self._write("skills/engineering/dj-ref/SKILL.md",
+                    '---\nname: dj-ref\ndescription: "引用样本。触发词：引用。"\n---\n\n'
+                    "深读 `references/one.md`，跨技能见 `skills/engineering/dj-ref/references/two.md`。\n")
+        self._write("skills/engineering/dj-ref/references/one.md", "# one\n\n正文。\n")
+        self._write("skills/engineering/dj-ref/references/two.md", "# two\n\n正文。\n")
+        self._write("scripts/skill_ref_manifest.json", json.dumps(manifest, ensure_ascii=False))
+        return vs.Report(), vs.discover()
+
+    def test_manifest_missing_entry_bites(self):
+        """突变：清单漏一项（引用与登记双漏）→ ref-manifest FAIL。"""
+        manifest = self._good_manifest()
+        manifest["skill_refs"]["engineering/dj-ref"].pop()
+        manifest["reference_inventory"].pop()
+        rep, skills = self._fixture(manifest)
+        vs.check_ref_manifest(rep, skills)
+        assert rep.fails, "清单漏项必须被 ref-manifest 抓住"
+        assert any("[ref-manifest]" in f and "two.md" in f for f in rep.fails)
+
+    def test_manifest_extra_ghost_entry_bites(self):
+        """突变：清单多列一个不存在的文件 → ref-manifest FAIL。"""
+        manifest = self._good_manifest()
+        manifest["skill_refs"]["engineering/dj-ref"].append("skills/engineering/dj-ref/references/ghost.md")
+        rep, skills = self._fixture(manifest)
+        vs.check_ref_manifest(rep, skills)
+        assert rep.fails, "清单多列不存在的文件必须被抓住"
+        assert any("[ref-manifest]" in f and "ghost.md" in f for f in rep.fails)
+
+    def test_manifest_green_when_consistent(self):
+        """绿灯：清单与实际引用一致时不得报错。"""
+        rep, skills = self._fixture(self._good_manifest())
+        vs.check_ref_manifest(rep, skills)
+        assert not rep.fails, f"一致的清单必须放行: {rep.fails}"
+
+    def test_ref_manifest_green_on_current_repo(self):
+        """绿灯基线：当前仓库清单与全部 SKILL.md 引用一致。"""
+        vs.ROOT = self._orig_root
+        rep = vs.Report()
+        vs.check_ref_manifest(rep, vs.discover())
+        assert not rep.fails, f"当前仓库引用清单必须全绿: {rep.fails}"

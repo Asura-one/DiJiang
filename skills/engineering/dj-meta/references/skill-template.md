@@ -1,6 +1,6 @@
 # 新技能模板（创建时复制此骨架）
 
-> 从 dj-meta SKILL.md 外溢（DJ-012，meta 自身超 3000B 身先士卒）。步骤见 dj-meta 正文「治理门槛」；填完回 SCOPE.md 双门槛核验。
+> 从 dj-meta SKILL.md 外溢（DJ-012，meta 自身正文超 3000 字符，身先士卒）。步骤见 dj-meta 正文「治理门槛」；填完回 SCOPE.md 双门槛核验。
 >
 > ⚠️ description 必须是**单行双引号字符串**——不要用 YAML 折叠块（`>` 多行缩进）：`verify_skills.py` 的 frontmatter 解析器不认折叠块，会报「长度 1 / 缺触发词」两条假 WARN（实测 dj-loop 首版踩坑）。
 

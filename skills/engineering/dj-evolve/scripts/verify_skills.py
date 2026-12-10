@@ -10,7 +10,7 @@
   5. 触发词两两 Jaccard 重叠（>= 0.5 报 FAIL，防两技能抢同一触发面）
   6. 反模式表机械完整性（编号连续 / 无重名 / 解析 0 条目即 FAIL）
   7. canary 承重短语守卫（核心纪律短语在 AGENTS.md 与 README.md 双存活）
-  8. STOM 三纯净（禁平台斜杠命令 / 禁绝对路径 / 工具用能力描述）+ 3000B 体量上限
+  8. STOM 三纯净（禁平台斜杠命令 / 禁绝对路径 / 工具用能力描述）+ 3000 正文字符体量上限
   9. docs 防腐（历史变迁词 / 单文档限长）
  10. TTL 复核挂载（review_before frontmatter 过期报 WARN，缺失统计）
 
@@ -30,6 +30,7 @@
 突变测试见 tests/test_verify_skills.py：故意注入损坏夹具断言门禁咬合。
 """
 import glob
+import json
 import os
 import re
 import sys
@@ -55,7 +56,7 @@ TOOL_NAME_RE = re.compile(r"\b(Edit|Write|Read|Grep|Glob|Bash)\s*(?:工具|tool|
 # docs 防腐：历史变迁词（历史应进 CHANGELOG，正文只写当前事实）
 ROT_WORDS_RE = re.compile(r"不再|以前|曾经|现在改为|已废弃|原先")
 
-BODY_MAX = 3000      # dj-meta 硬上限：SKILL.md 正文 3000B
+BODY_MAX = 3000      # dj-meta 硬上限：SKILL.md 正文字符数（剥掉 YAML frontmatter 后的 body）
 DOC_MAX = 2000       # 单篇 docs 文档字数参考上限
 TTL_DIRS = ("docs/references", "docs/adr", "skills/engineering/*/references")
 
@@ -168,6 +169,83 @@ def check_refs(rep, bucket, name, path):
             rep.fail(f"[ref] {ident}: 引用不存在 -> {ref}")
     rep.ok(f"refs {ident}")
 
+# ---------- 引用清单完整性守卫（ref-manifest，KR1 P3） ----------
+# 清单是「哪些技能的 SKILL.md 必须引用哪些 references 文件」的权威面：
+#   skill_refs           技能 ident -> SKILL.md 必须引用的仓库相对路径
+#   reference_inventory  skills/*/*/references/ 下可被 REF_RE 表达的全部文件（登记完整性）
+# check_refs 只保证「引用了的能解析到」，本守卫保证「该引用的被引用、存在的被登记」。
+REF_MANIFEST_FILE = "scripts/skill_ref_manifest.json"
+REF_INVENTORY_EXTS = ("md", "sh", "py", "fish", "json")
+
+
+def _load_ref_manifest(rep):
+    p = os.path.join(ROOT, REF_MANIFEST_FILE)
+    if not os.path.isfile(p):
+        rep.fail(f"[ref-manifest] {REF_MANIFEST_FILE} 丢失——引用清单权威面不存在")
+        return None
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        rep.fail(f"[ref-manifest] {REF_MANIFEST_FILE} 解析失败: {e}")
+        return None
+
+
+def _actual_skill_refs(path):
+    """SKILL.md 的 REF_RE 命中项解析为仓库相对路径集合（复用 check_refs 的解析器）。"""
+    text = open(path, encoding="utf-8").read()
+    skill_dir = os.path.dirname(path)
+    return {os.path.relpath(resolve_ref(skill_dir, ref), ROOT) for ref in REF_RE.findall(text)}
+
+
+def check_ref_manifest(rep, skills):
+    """引用清单完整性：清单与实际引用双向一致，且 references/ 文件全部登记。"""
+    data = _load_ref_manifest(rep)
+    if data is None:
+        return
+    declared = data.get("skill_refs") or {}
+    inventory = set(data.get("reference_inventory") or [])
+    idents = {f"{bucket}/{name}": path for bucket, name, path in skills}
+    before = len(rep.fails)
+
+    for ident in sorted(set(declared) - set(idents)):
+        rep.fail(f"[ref-manifest] 清单含不存在的技能: {ident}——清单与 skills/ 漂移")
+
+    for ident, path in sorted(idents.items()):
+        actual = _actual_skill_refs(path)
+        want = set(declared.get(ident, []))
+        if not actual and not want:
+            continue
+        if ident not in declared:
+            rep.fail(f"[ref-manifest] {ident}: SKILL.md 引用 {len(actual)} 个文件但清单未登记——清单漏项")
+            continue
+        for ref in sorted(want - actual):
+            rep.fail(f"[ref-manifest] {ident}: SKILL.md 未引用清单要求的 {ref}——该引用却没引用")
+        for ref in sorted(actual - want):
+            rep.fail(f"[ref-manifest] {ident}: SKILL.md 引用了清单外的 {ref}——清单需同步")
+
+    for ref in sorted(set().union(*declared.values()) if declared else set()):
+        if not os.path.exists(os.path.join(ROOT, ref)):
+            rep.fail(f"[ref-manifest] 清单列出但文件不存在: {ref}")
+
+    on_disk = set()
+    for bucket, name, _ in skills:
+        base = os.path.join(ROOT, "skills", bucket, name, "references")
+        for dirpath, _, files in os.walk(base):
+            for fn in files:
+                if fn.startswith("."):
+                    continue
+                if os.path.splitext(fn)[1].lstrip(".") not in REF_INVENTORY_EXTS:
+                    continue
+                on_disk.add(os.path.relpath(os.path.join(dirpath, fn), ROOT))
+    for ref in sorted(on_disk - inventory):
+        rep.fail(f"[ref-manifest] references 文件未登记: {ref}——存在但清单没列")
+    for ref in sorted(inventory - on_disk):
+        rep.fail(f"[ref-manifest] 清单登记的 references 文件不存在: {ref}")
+
+    if len(rep.fails) == before:
+        rep.ok(f"ref-manifest 一致（{len(declared)} 技能、{len(inventory)} 个 references 文件）")
+
 
 def check_stom(rep, bucket, name, body):
     """STOM 三纯净 + 体量上限：平台可移植性 + 跨环境可读性。"""
@@ -181,7 +259,7 @@ def check_stom(rep, bucket, name, body):
     if TOOL_NAME_RE.search(text):
         rep.warn(f"[stom] {ident}: 以具体工具名指代操作——改用能力描述（'修改文件'而非'Edit 工具'）")
     if len(text) > BODY_MAX:
-        rep.warn(f"[stom] {ident}: 正文 {len(text)}B 超过 dj-meta 硬上限 {BODY_MAX}B——把深度内容外溢到 references/")
+        rep.warn(f"[stom] {ident}: 正文 {len(text)} 字符超过 dj-meta 硬上限 {BODY_MAX} 字符——把深度内容外溢到 references/")
     rep.ok(f"stom {ident}")
 
 
@@ -572,22 +650,26 @@ def check_phantom_scripts(rep):
         rep.ok(f"phantom scripts：{len(targets)} 文件扫描零幽灵")
 
 
-def check_skill_size(rep, skills):
-    """SKILL.md 体量红线：正文超 3000 字符（存量债务如实暴露，聚合为一条 WARN）。"""
+def check_skill_size(rep, skills, bodies):
+    """SKILL.md 体量红线：正文字符（剥 frontmatter）超 BODY_MAX（存量债务如实暴露，聚合为一条 WARN）。
+
+    body 由 main() 复用 check_frontmatter 的返回值，单位与 check_stom 同一口径（正文字符），
+    不再二次读文件、不再把整文件字节数当正文。
+    """
     over = []
     for bucket, name, path in skills:
-        try:
-            n = len(open(path, encoding="utf-8").read())
-        except OSError as e:
-            rep.fail(f"[size] 读取失败 {bucket}/{name}: {e}")
+        body = bodies.get(path)
+        if body is None:
+            rep.fail(f"[size] 正文缺失 {bucket}/{name}——frontmatter 解析失败，无法核实体量")
             continue
-        if n > 3000:
+        n = len(body)
+        if n > BODY_MAX:
             over.append((f"{bucket}/{name}", n))
     if over:
         listing = "、".join(f"{n}({c})" for n, c in sorted(over, key=lambda x: -x[1]))
-        rep.warn(f"[size] SKILL.md 超 3000 字符红线 {len(over)} 个：{listing}")
+        rep.warn(f"[size] SKILL.md 正文超 {BODY_MAX} 字符红线 {len(over)} 个：{listing}")
     else:
-        rep.ok("SKILL.md 体量：全部 ≤3000 字符")
+        rep.ok(f"SKILL.md 正文体量：全部 ≤{BODY_MAX} 字符")
 
 
 def check_orphan_assets(rep, skills):
@@ -672,13 +754,14 @@ def main():
     rep.ok(f"发现 {len(skills)} 个技能（glob 自动发现）")
 
     descs = {}
+    bodies = {}
     for bucket, name, path in skills:
         props, body = check_frontmatter(rep, bucket, name, path)
+        bodies[path] = body
         desc = check_description(rep, bucket, name, props)
         check_refs(rep, bucket, name, path)
         check_stom(rep, bucket, name, body)
         descs[f"{bucket}/{name}"] = desc
-
     check_jaccard(rep, descs)
     check_antipatterns(rep)
     check_canary(rep)
@@ -690,7 +773,8 @@ def main():
     check_skill_counts(rep)
     check_version_consistency(rep)
     check_phantom_scripts(rep)
-    check_skill_size(rep, skills)
+    check_skill_size(rep, skills, bodies)
+    check_ref_manifest(rep, skills)
     check_orphan_assets(rep, skills)
     check_replica_consistency(rep)
 
