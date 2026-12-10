@@ -104,7 +104,7 @@ Why grill-me works better than the initial dj-grill:
 
 | Metric | Target | Hard Limit |
 |--------|--------|------------|
-| SKILL.md size | 800-2500B | 3000B |
+| SKILL.md size | 800-2500 字符 | 3000 字符 |
 | Skill count | 20-25 class-level | -- |
 | 反例 entries | 3-4 | 5 |
 | References per skill | 2-3 | -- |
