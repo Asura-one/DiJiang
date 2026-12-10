@@ -114,6 +114,8 @@ none → planning → in_progress → completed → archived
 
 - `docs/references/` — 跨技能参考（反模式、决策阶梯、代码任务合约等）
 - `docs/references/agent-session-lessons.md` — 跨 agent 会话可复用经验（交接、隔离、验证、知识沉淀）
+- `docs/references/code-standards.md` — 修复完成标准（红测、main 失败即 bug、兄弟调用点）
+- `docs/references/lessons.md` — 教训台账与升格闸门（同一教训第 3 个不同日期进 code-standards）
 - `docs/adr/` — 架构决策记录
 - `CONTEXT.md` — 领域术语表
 
