@@ -13,6 +13,7 @@
   8. STOM 三纯净（禁平台斜杠命令 / 禁绝对路径 / 工具用能力描述）+ 3000 正文字符体量上限
   9. docs 防腐（历史变迁词 / 单文档限长）
  10. TTL 复核挂载（review_before frontmatter 过期报 WARN，缺失统计）
+ 11. 基线数字上下文（PASS/WARN/FAIL 基线必须同行带 SHA 或 HEAD，否则数字无法复核）
 
 用法：
   python scripts/verify_skills.py           # 全量检查，存量 FAIL 以告警清单输出，exit 0
@@ -33,7 +34,9 @@ import glob
 import json
 import os
 import re
+import subprocess
 import sys
+import unicodedata
 from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -738,6 +741,66 @@ def check_replica_consistency(rep):
             rep.ok("replica 一致性：技能目录副本与仓库根权威逐字节一致")
 
 
+# ---------- 基线数字上下文守卫（baseline-head） ----------
+# PASS/WARN 随 commit 变化，孤立数字无法复现；引用基线时必须同行给出 SHA 或 HEAD。
+BASELINE_RE = re.compile(r"PASS\s*\d+\s*[|/]\s*WARN\s*\d+(?:\s*[|/]\s*FAIL\s*\d+)?")
+SHA_RE = re.compile(r"\b[0-9a-fA-F]{7,40}\b")
+HEAD_RE = re.compile(r"\bHEAD\b")
+BASELINE_SKIP = ("CHANGELOG.md", ".temp/", "referens/")
+
+
+def _iter_tracked_md():
+    """受跟踪的 *.md；非 git 环境（突变夹具）回退为目录遍历。"""
+    try:
+        out = subprocess.run(
+            ["git", "-C", ROOT, "ls-files", "-z", "*.md"],
+            capture_output=True, check=True,
+        ).stdout
+    except (OSError, subprocess.SubprocessError):
+        out = b""
+    rels = [r for r in out.decode("utf-8", "replace").split("\0") if r]
+    if rels:
+        return [os.path.join(ROOT, r) for r in rels]
+    found = []
+    for dirpath, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in (".git", ".temp", "referens", "__pycache__")]
+        found.extend(os.path.join(dirpath, f) for f in files if f.endswith(".md"))
+    return found
+
+
+def check_baseline_head(rep):
+    """基线数字上下文：`PASS n | WARN n | FAIL n` 必须同行带 7-40 位 SHA 或 HEAD。
+
+    全角数字/竖线经 NFKC 归一后再匹配；计数本身从候选文本中剥离，避免把长数字误判成 SHA。
+    历史日志（CHANGELOG）与外部参考（.temp/、referens/）不在受检范围。
+    """
+    bad = 0
+    for p in _iter_tracked_md():
+        rel = os.path.relpath(p, ROOT)
+        if any(rel == skip or rel.startswith(skip) for skip in BASELINE_SKIP):
+            continue
+        try:
+            text = open(p, encoding="utf-8").read()
+        except OSError as e:
+            rep.fail(f"[baseline-head] 读取失败 {rel}: {e}")
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            norm = unicodedata.normalize("NFKC", line)
+            m = BASELINE_RE.search(norm)
+            if not m:
+                continue
+            rest = norm[:m.start()] + norm[m.end():]
+            if SHA_RE.search(rest) or HEAD_RE.search(rest):
+                continue
+            bad += 1
+            rep.fail(
+                f"[baseline-head] {rel}:{lineno}: 基线数字 '{m.group(0).strip()}' 缺可复核上下文"
+                f"——同行补 HEAD <sha>（7-40 位十六进制）或日期"
+            )
+    if not bad:
+        rep.ok("baseline-head 基线数字均带 SHA/HEAD")
+
+
 def main():
     global ROOT
     argv = sys.argv
@@ -777,6 +840,7 @@ def main():
     check_ref_manifest(rep, skills)
     check_orphan_assets(rep, skills)
     check_replica_consistency(rep)
+    check_baseline_head(rep)
 
     print(f"PASS {len(rep.passes)}  |  WARN {len(rep.warns)}  |  FAIL {len(rep.fails)}")
     for w in rep.warns:
