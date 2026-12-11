@@ -744,8 +744,8 @@ def check_replica_consistency(rep):
 # ---------- 基线数字上下文守卫（baseline-head） ----------
 # PASS/WARN 随 commit 变化，孤立数字无法复现；引用基线时必须同行给出 SHA 或 HEAD。
 BASELINE_RE = re.compile(r"PASS\s*\d+\s*[|/]\s*WARN\s*\d+(?:\s*[|/]\s*FAIL\s*\d+)?")
-SHA_RE = re.compile(r"\b[0-9a-fA-F]{7,40}\b")
-HEAD_RE = re.compile(r"\bHEAD\b")
+SHA_RE = re.compile(r"(?<![0-9a-fA-F_])[0-9a-fA-F]{7,40}(?![0-9A-Za-z_])")
+HEAD_RE = re.compile(r"(?<![0-9A-Za-z_])HEAD(?![0-9A-Za-z_])")
 BASELINE_SKIP = ("CHANGELOG.md", ".temp/", "referens/")
 
 
