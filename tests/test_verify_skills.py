@@ -526,6 +526,76 @@ class StomGuardTests(unittest.TestCase):
         assert any("具体工具名" in w for w in rep.warns), rep.warns
 
 
+class ToolNameBoundaryTests(unittest.TestCase):
+    """STOM 工具名守卫的词边界：Python 的 \\b 把 CJK 也算 \\w，「使用 Edit 工具」因此漏判。"""
+
+    def test_tool_name_adjacent_to_chinese_warns(self):
+        """突变：「使用 Edit 工具修改」中间是半角空格，词边界不得吞掉命中。"""
+        assert vs.TOOL_NAME_RE.search("使用 Edit 工具修改"), "中文与工具名之间的空格边界不得吞掉命中"
+
+    def test_tool_name_forms_all_hit(self):
+        """「Edit工具」「Edit tool」「use the Edit tool」「用Write工具写」都必须命中。"""
+        for text in ("Edit工具", "Edit tool", "use the Edit tool", "用Write工具写"):
+            assert vs.TOOL_NAME_RE.search(text), f"{text!r} 应命中工具名"
+
+    def test_longer_identifiers_do_not_hit(self):
+        """反例：「Editor 工具」「改用 Editx 工具」「Edits tool」不是工具名，不得误伤。"""
+        for text in ("Editor 工具", "改用 Editx 工具", "Edits tool"):
+            assert not vs.TOOL_NAME_RE.search(text), f"{text!r} 不应命中工具名"
+
+    def test_chinese_body_warns_in_stom(self):
+        """集成：正文写「使用 Edit 工具」时 check_stom 必须报 WARN。"""
+        rep = vs.Report()
+        vs.check_stom(rep, "engineering", "dj-stom-cn", "\n# 样本\n\n修改时使用 Edit 工具改文件。\n")
+        assert any("具体工具名" in w for w in rep.warns), rep.warns
+
+
+class HashBoundaryTests(unittest.TestCase):
+    """SHA_RE/HEAD_RE 词边界：中文紧邻必须命中（\\b 把 CJK 也当 \\w，修前漏判），字母紧邻按字符类规则区分。"""
+
+    def setUp(self):
+        self._orig_root = vs.ROOT
+        self.tmp = tempfile.mkdtemp(prefix="dj-hash-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        vs.ROOT = self.tmp
+
+    def tearDown(self):
+        vs.ROOT = self._orig_root
+
+    def _write(self, rel, text):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path) or self.tmp, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def test_sha_adjacent_to_chinese_hits(self):
+        """突变：中文紧邻的 SHA 必须命中，修前 \\b 边界不成立导致漏判。"""
+        assert vs.SHA_RE.search("见14828ef记录"), "中文紧邻 SHA 必须命中"
+        assert vs.SHA_RE.search("14828ef 中"), "空格分隔的 SHA 必须命中"
+        assert vs.SHA_RE.search("见abc1234记录"), "中文紧邻字母开头的 SHA 也必须命中"
+
+    def test_sha_letter_boundary_rules(self):
+        """边界规则：前接英文单词无空格命中；嵌在长标识符中间或后接字母不命中。"""
+        assert vs.SHA_RE.search("commit14828ef"), "前接英文单词无空格也应命中"
+        assert not vs.SHA_RE.search("x14828efy"), "嵌在长标识符中间的 hex 不是独立 SHA"
+        assert not vs.SHA_RE.search("14828eftool"), "后接字母说明 token 未结束"
+        assert not vs.SHA_RE.search("abc_14828ef"), "下划线说明是更长标识符的一部分"
+
+    def test_head_adjacent_to_chinese_hits(self):
+        """突变：中文紧邻的 HEAD 必须命中，修前 \\b 边界不成立导致漏判。"""
+        assert vs.HEAD_RE.search("HEAD中"), "中文紧邻 HEAD 必须命中"
+        assert vs.HEAD_RE.search("HEAD 中"), "空格分隔的 HEAD 必须命中"
+        assert not vs.HEAD_RE.search("HEADS"), "后接字母不是独立 HEAD"
+        assert not vs.HEAD_RE.search("myHEAD"), "前接字母不是独立 HEAD"
+
+    def test_baseline_line_with_chinese_adjacent_sha_passes(self):
+        """集成：同行中文紧邻 SHA 的基线数字不得误报 [baseline-head] FAIL。"""
+        self._write("docs/notes.md", "# 笔记\n\n实测 PASS 138  |  WARN 24  |  FAIL 0（见14828ef记录）。\n")
+        rep = vs.Report()
+        vs.check_baseline_head(rep)
+        assert not rep.fails, f"中文紧邻 SHA 的基线不得报警: {rep.fails}"
+
+
 class OrphanAssetGuardTests(unittest.TestCase):
     """孤儿资产：技能内 references/ 文件零引用必须 WARN。"""
 
