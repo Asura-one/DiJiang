@@ -55,7 +55,7 @@ TRIGGER_RE = re.compile(r"触发词[：:]\s*(.+)")
 # STOM：平台斜杠命令（换行后紧跟 /command 形式）；绝对路径；具体工具名而非能力描述
 SLASH_CMD_RE = re.compile(r"\n/[a-z][\w-]+[\s\n]")
 ABS_PATH_RE = re.compile(r"[A-Z]:\\\\|/Users/|/home/")
-TOOL_NAME_RE = re.compile(r"\b(Edit|Write|Read|Grep|Glob|Bash)\s*(?:工具|tool|Tool)\b")
+TOOL_NAME_RE = re.compile(r"(?<![A-Za-z0-9_])(Edit|Write|Read|Grep|Glob|Bash)\s*(?:工具|tool|Tool)(?![A-Za-z0-9_])")
 # docs 防腐：历史变迁词（历史应进 CHANGELOG，正文只写当前事实）
 ROT_WORDS_RE = re.compile(r"不再|以前|曾经|现在改为|已废弃|原先")
 
