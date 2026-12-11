@@ -446,3 +446,216 @@ class RefManifestGuardTests(unittest.TestCase):
         rep = vs.Report()
         vs.check_ref_manifest(rep, vs.discover())
         assert not rep.fails, f"当前仓库引用清单必须全绿: {rep.fails}"
+
+
+class DescriptionGuardTests(unittest.TestCase):
+    """description 契约：缺失 / 以 The 起头必须 FAIL（路由锚点静默退化即失明）。"""
+
+    def setUp(self):
+        self._orig_root = vs.ROOT
+        self.tmp = tempfile.mkdtemp(prefix="dj-description-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        vs.ROOT = self.tmp
+
+    def tearDown(self):
+        vs.ROOT = self._orig_root
+
+    def _write(self, rel, text):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path) or self.tmp, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        return path
+
+    def _run(self):
+        rep = vs.Report()
+        for bucket, name, path in vs.discover():
+            props, _ = vs.check_frontmatter(rep, bucket, name, path)
+            vs.check_description(rep, bucket, name, props)
+        return rep
+
+    def test_missing_description_bites(self):
+        """突变：frontmatter 无 description → [description] FAIL。"""
+        self._write("skills/engineering/dj-nodesc/SKILL.md",
+                    "---\nname: dj-nodesc\n---\n\n# 无描述技能\n\n" + "正" * 60 + "\n")
+        rep = self._run()
+        assert any("[description]" in f and "缺失" in f for f in rep.fails), rep.fails
+
+    def test_the_prefix_bites(self):
+        """突变：description 以 The 起头 → [description] FAIL（应动词开头）。"""
+        self._write("skills/engineering/dj-theory/SKILL.md",
+                    '---\nname: dj-theory\ndescription: "The skill explains guard mutation tests. 触发词：突变测试。"\n'
+                    "---\n\n# Theory\n\n" + "正" * 60 + "\n")
+        rep = self._run()
+        assert any("[description]" in f and "The/A/This" in f for f in rep.fails), rep.fails
+
+
+class JaccardGuardTests(unittest.TestCase):
+    """触发词 Jaccard：两技能抢同一触发面必须 FAIL。"""
+
+    def test_identical_trigger_tokens_bite(self):
+        """突变：两技能触发词完全相同 → 重叠度 1.00 FAIL。"""
+        rep = vs.Report()
+        descs = {
+            "engineering/dj-a": "甲技能。触发词：路由、守卫。",
+            "engineering/dj-b": "乙技能。触发词：路由、守卫。",
+        }
+        vs.check_jaccard(rep, descs)
+        assert any("[jaccard]" in f and "1.00" in f for f in rep.fails), rep.fails
+
+    def test_distinct_trigger_tokens_pass(self):
+        """反例回归：触发词互不相交不得报警。"""
+        rep = vs.Report()
+        descs = {
+            "engineering/dj-a": "甲技能。触发词：路由。",
+            "engineering/dj-b": "乙技能。触发词：守卫。",
+        }
+        vs.check_jaccard(rep, descs)
+        assert not rep.fails, f"不相交触发词不应报警: {rep.fails}"
+
+
+class StomGuardTests(unittest.TestCase):
+    """STOM 三纯净：平台斜杠命令与具体工具名都必须 WARN（绝对路径分支已有 test_absolute_path_warns 覆盖）。"""
+
+    def test_slash_command_and_tool_name_warn(self):
+        """突变：正文含 /command 与「Edit tool」→ 两条 WARN。"""
+        body = "\n# 样本\n\n/deploy 一键发布。\n\n修改时用 Edit tool 改文件。\n"
+        rep = vs.Report()
+        vs.check_stom(rep, "engineering", "dj-stom", body)
+        assert any("平台斜杠命令" in w for w in rep.warns), rep.warns
+        assert any("具体工具名" in w for w in rep.warns), rep.warns
+
+
+class OrphanAssetGuardTests(unittest.TestCase):
+    """孤儿资产：技能内 references/ 文件零引用必须 WARN。"""
+
+    def setUp(self):
+        self._orig_root = vs.ROOT
+        self.tmp = tempfile.mkdtemp(prefix="dj-orphan-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        vs.ROOT = self.tmp
+
+    def tearDown(self):
+        vs.ROOT = self._orig_root
+
+    def _write(self, rel, text):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path) or self.tmp, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def test_unreferenced_asset_warns(self):
+        """突变：references/dead-asset.md 无人按文件名引用 → [orphan-asset] WARN。"""
+        self._write("skills/engineering/dj-orphan/SKILL.md",
+                    '---\nname: dj-orphan\ndescription: "孤儿样本。触发词：孤儿。"\n'
+                    "---\n\n# 孤儿\n\n" + "正" * 60 + "\n")
+        self._write("skills/engineering/dj-orphan/references/dead-asset.md", "# dead\n\n无人引用。\n")
+        rep = vs.Report()
+        vs.check_orphan_assets(rep, vs.discover())
+        assert any("[orphan-asset]" in w and "dead-asset.md" in w for w in rep.warns), rep.warns
+
+    def test_referenced_asset_passes(self):
+        """反例回归：文件名被 SKILL.md 引用即放行。"""
+        self._write("skills/engineering/dj-live/SKILL.md",
+                    '---\nname: dj-live\ndescription: "活资产样本。触发词：活资产。"\n---\n\n'
+                    "深读 `references/live-asset.md`。" + "正" * 40 + "\n")
+        self._write("skills/engineering/dj-live/references/live-asset.md", "# live\n\n正文。\n")
+        rep = vs.Report()
+        vs.check_orphan_assets(rep, vs.discover())
+        assert not rep.warns, f"已引用资产不应报警: {rep.warns}"
+
+
+class ReplicaGuardTests(unittest.TestCase):
+    """副本防漂移：技能目录副本与仓库根权威副本不一致必须 FAIL。"""
+
+    def setUp(self):
+        self._orig_root = vs.ROOT
+        self._orig_file = vs.__file__
+        self.tmp = tempfile.mkdtemp(prefix="dj-replica-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        vs.ROOT = self.tmp
+
+    def tearDown(self):
+        vs.ROOT = self._orig_root
+        vs.__file__ = self._orig_file
+
+    def _write(self, rel, text):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path) or self.tmp, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+        return path
+
+    def test_replica_drift_bites(self):
+        """突变：技能目录副本与仓库根副本字节不同 → [replica] FAIL。"""
+        self._write("scripts/verify_skills.py", "# 权威副本\n")
+        vs.__file__ = self._write("skills/engineering/dj-evolve/scripts/verify_skills.py", "# 漂移副本\n")
+        rep = vs.Report()
+        vs.check_replica_consistency(rep)
+        assert any("[replica]" in f for f in rep.fails), rep.fails
+
+    def test_identical_replica_passes(self):
+        """反例回归：两份逐字节一致必须放行。"""
+        self._write("scripts/verify_skills.py", "# 权威副本\n")
+        vs.__file__ = self._write("skills/engineering/dj-evolve/scripts/verify_skills.py", "# 权威副本\n")
+        rep = vs.Report()
+        vs.check_replica_consistency(rep)
+        assert not rep.fails, f"一致副本不应报警: {rep.fails}"
+
+
+class BaselineHeadGuardTests(unittest.TestCase):
+    """基线数字上下文：PASS/WARN 数字必须同行带 7-40 位 SHA 或 HEAD，否则不可复核。"""
+
+    def setUp(self):
+        self._orig_root = vs.ROOT
+        self.tmp = tempfile.mkdtemp(prefix="dj-baseline-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        vs.ROOT = self.tmp
+
+    def tearDown(self):
+        vs.ROOT = self._orig_root
+
+    def _write(self, rel, text):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path) or self.tmp, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def test_baseline_without_sha_bites(self):
+        """突变：规范格式基线数字无 SHA/HEAD → [baseline-head] FAIL，报行号与建议。"""
+        self._write("docs/notes.md", "# 笔记\n\n实测 PASS 138  |  WARN 24  |  FAIL 0。\n")
+        rep = vs.Report()
+        vs.check_baseline_head(rep)
+        assert any("[baseline-head]" in f and "docs/notes.md:3" in f for f in rep.fails), rep.fails
+        assert any("HEAD" in f for f in rep.fails), rep.fails
+
+    def test_fullwidth_variant_bites(self):
+        """突变：全角数字与全角竖线变体同样必须咬出。"""
+        self._write("docs/fw.md", "# 全角\n\nＰＡＳＳ １３８ ｜ ＷＡＲＮ ２４ ｜ ＦＡＩＬ ０。\n")
+        rep = vs.Report()
+        vs.check_baseline_head(rep)
+        assert any("[baseline-head]" in f and "docs/fw.md:3" in f for f in rep.fails), rep.fails
+
+    def test_sha_or_head_on_same_line_passes(self):
+        """反例回归：同行带 SHA 或 HEAD 的基线数字放行。"""
+        self._write("docs/ok.md", "# 记录\n\nHEAD c7473e7 实跑 PASS 143  |  WARN 12  |  FAIL 0。\n")
+        self._write("docs/ok2.md", "# 记录\n\nPASS 138 / WARN 24 / FAIL 0（14828ef，2026-11-18）。\n")
+        rep = vs.Report()
+        vs.check_baseline_head(rep)
+        assert not rep.fails, f"带 SHA/HEAD 的基线不得报警: {rep.fails}"
+
+    def test_changelog_and_ignored_dirs_excluded(self):
+        """反例回归：CHANGELOG、.temp/、referens/ 不在受检范围。"""
+        self._write("CHANGELOG.md", "# 变更日志\n\nPASS 142  |  WARN 13  |  FAIL 0\n")
+        self._write(".temp/scratch.md", "PASS 1  |  WARN 2  |  FAIL 3\n")
+        self._write("referens/upstream.md", "PASS 4  |  WARN 5  |  FAIL 6\n")
+        rep = vs.Report()
+        vs.check_baseline_head(rep)
+        assert not rep.fails, f"排除目录不得被扫描: {rep.fails}"
+
+    def test_baseline_head_green_on_current_repo(self):
+        """绿灯基线：当前仓库全部基线数字都带 SHA/HEAD。"""
+        vs.ROOT = self._orig_root
+        rep = vs.Report()
+        vs.check_baseline_head(rep)
+        assert not rep.fails, f"当前仓库基线必须全绿: {rep.fails}"
