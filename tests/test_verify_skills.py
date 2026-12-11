@@ -550,16 +550,50 @@ class ToolNameBoundaryTests(unittest.TestCase):
         assert any("具体工具名" in w for w in rep.warns), rep.warns
 
 
-class HashBoundaryCurrentBehaviorTests(unittest.TestCase):
-    """已知边界：SHA_RE/HEAD_RE 仍用 \\b，中文紧邻时漏判——固化现状，本次不改这两个守卫。"""
+class HashBoundaryTests(unittest.TestCase):
+    """SHA_RE/HEAD_RE 词边界：中文紧邻必须命中（\\b 把 CJK 也当 \\w，修前漏判），字母紧邻按字符类规则区分。"""
 
-    def test_sha_adjacent_to_chinese_currently_misses(self):
-        assert not vs.SHA_RE.search("见14828ef记录"), "现状：中文紧邻 SHA 时 \\b 边界不成立"
-        assert vs.SHA_RE.search("14828ef 记录"), "空格分隔的 SHA 必须命中"
+    def setUp(self):
+        self._orig_root = vs.ROOT
+        self.tmp = tempfile.mkdtemp(prefix="dj-hash-")
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        vs.ROOT = self.tmp
 
-    def test_head_adjacent_to_chinese_currently_misses(self):
-        assert not vs.HEAD_RE.search("HEAD中"), "现状：中文紧邻 HEAD 时 \\b 边界不成立"
+    def tearDown(self):
+        vs.ROOT = self._orig_root
+
+    def _write(self, rel, text):
+        path = os.path.join(self.tmp, rel)
+        os.makedirs(os.path.dirname(path) or self.tmp, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def test_sha_adjacent_to_chinese_hits(self):
+        """突变：中文紧邻的 SHA 必须命中，修前 \\b 边界不成立导致漏判。"""
+        assert vs.SHA_RE.search("见14828ef记录"), "中文紧邻 SHA 必须命中"
+        assert vs.SHA_RE.search("14828ef 中"), "空格分隔的 SHA 必须命中"
+        assert vs.SHA_RE.search("见abc1234记录"), "中文紧邻字母开头的 SHA 也必须命中"
+
+    def test_sha_letter_boundary_rules(self):
+        """边界规则：前接英文单词无空格命中；嵌在长标识符中间或后接字母不命中。"""
+        assert vs.SHA_RE.search("commit14828ef"), "前接英文单词无空格也应命中"
+        assert not vs.SHA_RE.search("x14828efy"), "嵌在长标识符中间的 hex 不是独立 SHA"
+        assert not vs.SHA_RE.search("14828eftool"), "后接字母说明 token 未结束"
+        assert not vs.SHA_RE.search("abc_14828ef"), "下划线说明是更长标识符的一部分"
+
+    def test_head_adjacent_to_chinese_hits(self):
+        """突变：中文紧邻的 HEAD 必须命中，修前 \\b 边界不成立导致漏判。"""
+        assert vs.HEAD_RE.search("HEAD中"), "中文紧邻 HEAD 必须命中"
         assert vs.HEAD_RE.search("HEAD 中"), "空格分隔的 HEAD 必须命中"
+        assert not vs.HEAD_RE.search("HEADS"), "后接字母不是独立 HEAD"
+        assert not vs.HEAD_RE.search("myHEAD"), "前接字母不是独立 HEAD"
+
+    def test_baseline_line_with_chinese_adjacent_sha_passes(self):
+        """集成：同行中文紧邻 SHA 的基线数字不得误报 [baseline-head] FAIL。"""
+        self._write("docs/notes.md", "# 笔记\n\n实测 PASS 138  |  WARN 24  |  FAIL 0（见14828ef记录）。\n")
+        rep = vs.Report()
+        vs.check_baseline_head(rep)
+        assert not rep.fails, f"中文紧邻 SHA 的基线不得报警: {rep.fails}"
 
 
 class OrphanAssetGuardTests(unittest.TestCase):
